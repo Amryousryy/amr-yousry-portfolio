@@ -70,6 +70,7 @@ const completeProject: Record<string, unknown> = {
   slug: "test-project",
   shortDescription: "A short description",
   fullDescription: "A full description",
+  problem: "A real problem statement",
   category: "film",
   categories: ["film"],
   image: "https://example.com/cover.jpg",
@@ -123,11 +124,15 @@ console.log("## checkReadiness\n");
   assert(!!found, "Empty shortDescription → blocking issue");
 }
 
-// Empty fullDescription
+// Empty fullDescription — fullDescription never renders publicly on its own;
+// the public summary falls back to it only when shortDescription is empty, and
+// shortDescription is already a blocking field. So an empty fullDescription
+// must NOT block publishing.
 {
   const r = checkReadiness({ ...completeProject, fullDescription: "" });
-  const found = r.issues.find(i => i.field === "fullDescription" && i.severity === "blocking");
-  assert(!!found, "Empty fullDescription → blocking issue");
+  const found = r.issues.find(i => i.field === "fullDescription");
+  assert(!found, "Empty fullDescription → NOT blocking (no fullDescription issue)");
+  assert(r.isPublishReady === true, "Empty fullDescription → still publish-ready");
 }
 
 // Empty category
@@ -158,18 +163,26 @@ console.log("## checkReadiness\n");
   assert(!!found, "Empty media src → blocking issue");
 }
 
-// Featured with no thumbnail
+// Featured with no thumbnail — the universal thumbnail requirement still
+// blocks publishing (single source of truth for the required cover image);
+// there is no separate featured-specific duplicate gate.
 {
   const r = checkReadiness({ ...completeProject, featured: true, image: "" });
-  const found = r.issues.find(i => i.field === "image" && i.severity === "blocking" && (i.message as string).includes("Featured"));
-  assert(!!found, "Featured without thumbnail → featured blocking issue");
+  const blockingImages = r.issues.filter(i => i.field === "image" && i.severity === "blocking");
+  assert(r.isPublishReady === false, "Featured without thumbnail → NOT publish-ready");
+  assert(blockingImages.length === 1, "Featured without thumbnail → exactly one universal blocking thumbnail issue");
 }
 
-// Featured with no caseStudyMedia
+// Featured with no caseStudyMedia — homepage visibility is decoupled from the
+// publish gate (a curation decision the owner refines on the Homepage screen),
+// so publishing proceeds; the missing media surfaces as a non-blocking warning.
 {
   const r = checkReadiness({ ...completeProject, featured: true, caseStudyMedia: [] });
-  const found = r.issues.find(i => i.field === "caseStudyMedia" && i.severity === "blocking" && (i.message as string).includes("Featured"));
-  assert(!!found, "Featured without caseStudyMedia → blocking issue");
+  assert(r.isPublishReady === true, "Featured without caseStudyMedia → still publish-ready");
+  const featuredWarning = r.issues.find(
+    i => i.severity === "warning" && (i.field === "caseStudyMedia" || i.field === "featured")
+  );
+  assert(!!featuredWarning, "Featured without caseStudyMedia → surfaces a non-blocking warning");
 }
 
 // ═══════════════════════════════════════════
