@@ -28,6 +28,9 @@ const DEFAULT_CONTENT: HeroContent = {
 export default function HeroSection({ content = DEFAULT_CONTENT }: { content?: HeroContent }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  // Keep the approved mission actions stable when older CMS CTA slots are reversed.
+  const workLink = content.secondaryCTALink === "/#projects" ? content.secondaryCTALink : DEFAULT_CONTENT.secondaryCTALink;
+  const contactLink = content.primaryCTALink === "/#contact" ? content.primaryCTALink : DEFAULT_CONTENT.primaryCTALink;
 
   return (
     <div id="studio" ref={trackRef} className="hero-scroll-track studio-track">
@@ -44,10 +47,10 @@ export default function HeroSection({ content = DEFAULT_CONTENT }: { content?: H
                 <span>Make ideas</span><span>Matter</span>
               </h1>
               <div className="studio-actions">
-                <PixelButton href={content.secondaryCTALink} className="studio-button" onClick={() => event("hero_cta_click", { cta_label: "SELECT MISSION", cta_destination: content.secondaryCTALink })}>
+                <PixelButton href={workLink} className="studio-button" onClick={() => event("hero_cta_click", { cta_label: "SELECT MISSION", cta_destination: workLink })}>
                   SELECT MISSION
                 </PixelButton>
-                <PixelButton href={content.primaryCTALink} variant="outline" className="studio-button studio-button--quiet" onClick={() => event("hero_cta_click", { cta_label: "START MISSION", cta_destination: content.primaryCTALink })}>
+                <PixelButton href={contactLink} variant="outline" className="studio-button studio-button--quiet" onClick={() => event("hero_cta_click", { cta_label: "START MISSION", cta_destination: contactLink })}>
                   START MISSION
                 </PixelButton>
               </div>

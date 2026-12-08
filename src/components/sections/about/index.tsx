@@ -5,7 +5,9 @@ import ProfileDetails from "./ProfileDetails";
 import CharacterSelector from "./CharacterSelector";
 
 export default function AboutSection({ aboutData }: { aboutData?: PublicAboutContent }) {
-  const content = normalizeAboutContent(aboutData, staticAboutContent);
+  const normalized = normalizeAboutContent(aboutData, staticAboutContent);
+  // The reviewed biography is versioned with this design; CMS facts and skills remain live.
+  const content = { ...normalized, story: staticAboutContent.story.slice(0, 2) };
 
   return (
     <section id="about" className="player-profile" aria-labelledby="player-profile-heading">
