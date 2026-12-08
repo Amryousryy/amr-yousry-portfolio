@@ -14,24 +14,24 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
       id="projects"
       aria-labelledby="mission-select-heading"
       tabIndex={-1}
-      className="relative scroll-mt-24 border-y border-line bg-surface/90 py-14 focus:outline-none md:py-20 lg:py-20"
+      className="mission-section relative scroll-mt-24 focus:outline-none"
     >
       <Container>
-        <header className="mb-7 flex items-center gap-5 md:mb-9">
+        <header className="mission-section-heading">
+          <div>
+          <p className="portfolio-kicker">Selected work</p>
           <h2
             id="mission-select-heading"
-            className="font-pixel text-[clamp(1.1rem,3vw,2rem)] leading-[1.45] tracking-normal text-strong"
+            className="portfolio-heading"
           >
             Mission <span className="text-accent">Select</span>
           </h2>
-          <div
-            aria-hidden="true"
-            className="flex h-2 min-w-5 flex-1 items-center border-y border-line/80 after:h-2 after:w-2 after:bg-accent/70 after:content-['']"
-          />
+          </div>
+          <p>Stories in motion.<br />Ideas brought to life.</p>
         </header>
 
         {projects.length > 0 && (
-          <ul role="list" className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
+          <ul role="list" className="mission-grid">
             {projects.map((project) => (
               <li key={project.id} className="min-w-0">
                 <ProjectCard project={project} />

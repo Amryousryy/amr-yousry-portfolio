@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { ArrowDown, ArrowUpRight, Lightbulb } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
 import { PixelButton } from "@/components/ui/pixel-button";
-import { HeroFrameSequence } from "@/components/sections/hero/HeroFrameSequence";
+import { HeroFrameSequence } from "./HeroFrameSequence";
 import { event } from "@/lib/analytics";
 
 export interface HeroContent {
@@ -18,76 +19,57 @@ export interface HeroContent {
 
 const DEFAULT_CONTENT: HeroContent = {
   headline: "MAKE IDEAS\nMATTER",
-  subheadline: "Creative Direction and High-Impact Video Production for brands that need content built for attention, trust, and conversion.",
+  subheadline: "Creative direction, filmmaking and motion design. From the first idea to the final frame.",
   primaryCTA: "Start a Project",
   primaryCTALink: "/#contact",
   secondaryCTA: "View Missions",
-  secondaryCTALink: "/projects",
+  secondaryCTALink: "/#projects",
 };
 
 export default function HeroSection({ content = DEFAULT_CONTENT }: { content?: HeroContent }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const [lightsOn, setLightsOn] = useState(true);
 
   return (
-    <div ref={trackRef} className="hero-scroll-track">
-      <div ref={stageRef} className="hero-scroll-stage">
-        <Section className="h-full min-h-0 flex items-center justify-center relative overflow-hidden px-0 py-14 sm:py-20 md:py-28" data-hero-section>
-
-          {/* Focal light and layered background gradients */}
-          <div className="hero-focal" aria-hidden="true" />
-          <div className="hero-layer-bg hero-layer-bg--warm" aria-hidden="true" />
-          <div className="hero-layer-bg hero-layer-bg--cool" aria-hidden="true" />
-          <div className="hero-layer-mid hero-layer-mid--a" aria-hidden="true" />
-          <div className="hero-layer-mid hero-layer-mid--b" aria-hidden="true" />
-          <div className="hero-layer-fg hero-layer-fg--a" aria-hidden="true" />
-          <div className="hero-layer-fg hero-layer-fg--b" aria-hidden="true" />
-
-          {/* Vignette — warm dark edges, focus center */}
-          <div className="hero-vignette absolute inset-0 pointer-events-none z-0" />
-
-          <div className="hero-dust hero-dust--1" aria-hidden="true" />
-          <div className="hero-dust hero-dust--2" aria-hidden="true" />
-
-          <Container className="hero-composition relative z-10 h-full min-h-0 w-full">
-            <div className="hero-headline-block mb-4 sm:mb-5 shrink-0">
-              <h1
-                className="hero-reveal-headline font-black text-strong tracking-tighter leading-[1.05] sm:leading-[0.95] text-center text-[clamp(2.15rem,10vw,3.35rem)] md:text-[clamp(2.75rem,4.9vw,4.6rem)]"
-                style={{ textWrap: 'balance' }}
-              >
-                {content.headline.split('\n').filter(Boolean).map((line, i) => (
-                  <span key={i} className="level-title block">{line}</span>
+    <div id="studio" ref={trackRef} className="hero-scroll-track studio-track">
+      <div ref={stageRef} className="hero-scroll-stage studio-stage">
+        <section className={`studio-hero ${lightsOn ? "" : "studio-hero--dim"}`} aria-label="Amr Yousry's creative studio" data-hero-section>
+          <div className="studio-scenery" aria-hidden="true">
+            <Image src="/images/studio/creative-rooftop.webp" alt="" fill priority sizes="100vw" className="studio-backdrop" />
+            <div className="studio-shade" />
+            <div className="studio-light" />
+          </div>
+          <Container className="studio-composition">
+            <div className="studio-copy">
+              <p className="studio-eyebrow"><span aria-hidden="true" /> Multimedia designer & filmmaker</p>
+              <h1 className="studio-title">
+                {content.headline.split("\n").filter(Boolean).map((line, index) => (
+                  <span key={`${line}-${index}`}>{line}</span>
                 ))}
               </h1>
-            </div>
-
-            <HeroFrameSequence trackRef={trackRef} stageRef={stageRef} />
-
-            <div className="hero-cta-block mt-6 sm:mt-7 shrink-0">
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-stretch sm:items-center">
-                <PixelButton
-                  variant="primary"
-                  href={content.primaryCTALink}
-                  className="hero-reveal-cta w-full sm:w-auto px-6 sm:px-10 py-4 sm:py-5 text-xs sm:text-sm tracking-widest group"
-                  style={{ minHeight: '60px', minWidth: 'min(100%, 220px)' }}
-                  onClick={() => event("hero_cta_click", { cta_label: content.primaryCTA, cta_destination: content.primaryCTALink })}
-                >
-                  <span>{content.primaryCTA}</span>
-                  <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform">→</span>
+              <p className="studio-description">{content.subheadline}</p>
+              <div className="studio-actions">
+                <PixelButton href={content.secondaryCTALink} className="studio-button" onClick={() => event("hero_cta_click", { cta_label: content.secondaryCTA, cta_destination: content.secondaryCTALink })}>
+                  {content.secondaryCTA} <ArrowDown size={16} aria-hidden="true" />
                 </PixelButton>
-
-                <PixelButton
-                  variant="outline"
-                  href={content.secondaryCTALink}
-                  className="hero-reveal-cta hero-reveal-cta--delay min-h-14 w-full px-6 py-4 text-xs tracking-widest sm:w-auto sm:min-w-[180px] sm:px-10 sm:text-sm"
-                  onClick={() => event("hero_cta_click", { cta_label: content.secondaryCTA, cta_destination: content.secondaryCTALink })}
-                >
-                  {content.secondaryCTA}
+                <PixelButton href={content.primaryCTALink} variant="outline" className="studio-button studio-button--quiet" onClick={() => event("hero_cta_click", { cta_label: content.primaryCTA, cta_destination: content.primaryCTALink })}>
+                  {content.primaryCTA} <ArrowUpRight size={17} aria-hidden="true" />
                 </PixelButton>
               </div>
             </div>
+            <div className="studio-character">
+              <HeroFrameSequence trackRef={trackRef} stageRef={stageRef} />
+              <div className="studio-character-shadow" aria-hidden="true" />
+            </div>
           </Container>
-        </Section>
+          <div className="studio-footer">
+            <a href="#projects" className="studio-scroll-link"><ArrowDown size={14} aria-hidden="true" /> Scroll to explore the work</a>
+            <button type="button" className="studio-light-toggle" aria-pressed={lightsOn} onClick={() => setLightsOn(!lightsOn)}>
+              <Lightbulb size={15} aria-hidden="true" /> Studio lights <span>{lightsOn ? "ON" : "OFF"}</span>
+            </button>
+          </div>
+        </section>
       </div>
     </div>
   );

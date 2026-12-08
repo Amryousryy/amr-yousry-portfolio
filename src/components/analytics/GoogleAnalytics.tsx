@@ -10,6 +10,7 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
+    if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return;
     if (!GA_MEASUREMENT_ID) return;
     import("@/components/analytics/ga-runtime")
       .then(({ bootGA }) => bootGA(GA_MEASUREMENT_ID))

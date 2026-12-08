@@ -41,7 +41,7 @@ export default async function ProjectsPage() {
   const projects = await getPublicProjects();
 
   return (
-    <Section className="min-h-screen py-24 md:py-32 bg-background overflow-hidden">
+    <Section className="archive-page min-h-screen py-14 md:py-20 overflow-hidden">
       <Container>
         <ProjectsClient projects={projects} />
       </Container>

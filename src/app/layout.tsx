@@ -69,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${pressStart2P.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${pressStart2P.variable} ${inter.variable}`}>
       <body className="pixel-grid min-h-screen flex flex-col" style={{ padding: 'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' }}>
         <a
           href="#main-content"

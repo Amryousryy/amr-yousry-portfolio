@@ -1,8 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Project } from "@/types/project-static";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
-import { ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { getProjectVideo } from "@/lib/projects/project-preview";
 import { getMediaKind, getEmbeddableVideoUrl, getMediaProvider } from "@/lib/media/config";
 import { formatCategory } from "@/lib/projects/categories";
 import { CaseStudyClient } from "@/app/(marketing)/projects/[slug]/CaseStudyClient";
@@ -43,13 +45,14 @@ export function ProjectCaseStudy({
     : project.mainResult || project.summary;
 
   const hasImage = !!project.bannerImage;
-  const hv = project.heroVideo;
+  const hv = project.heroVideo || getProjectVideo(project);
 
   return (
-    <Section className="min-h-screen bg-background overflow-hidden">
+    <Section className="project-case-study min-h-screen overflow-hidden">
       {/* HERO — metadata first, media below */}
       <Container>
-        <div className="pt-16 sm:pt-20 md:pt-28 pb-8 sm:pb-10 md:pb-14">
+        <div className="case-study-intro pb-8 sm:pb-10 md:pb-14">
+          <Link href="/projects" className="case-study-breadcrumb"><ArrowLeft size={15} aria-hidden="true" /> All projects</Link>
           <span className="font-pixel text-brand-cyan text-[10px] sm:text-sm tracking-widest uppercase mb-4 block">
             {formatCategory(project.category)}
           </span>
@@ -59,25 +62,21 @@ export function ProjectCaseStudy({
           >
             {project.title}
           </h1>
-          {heroStatement && (
-            <p
-              className="font-modern text-xl md:text-2xl text-white leading-[1.4] max-w-[680px] mt-6 mb-5"
-              style={{ textWrap: "balance" }}
-            >
-              {heroStatement}
-            </p>
-          )}
           <p
-            className="font-modern text-sm sm:text-base text-foreground/60 max-w-[600px] leading-relaxed"
+            className="mt-6 font-modern text-sm sm:text-base text-foreground/70 max-w-[680px] leading-relaxed"
             style={{ textWrap: "balance" }}
           >
-            {project.summary}
+            {project.summary || heroStatement}
           </p>
+          <dl className="case-study-facts">
+            {project.client && <div><dt>Client</dt><dd>{project.client}</dd></div>}
+            {project.services.length > 0 && <div><dt>Creative role</dt><dd>{project.services.slice(0, 3).join(" · ")}</dd></div>}
+          </dl>
         </div>
       </Container>
 
       {/* HERO MEDIA */}
-      <div className="relative h-[40vh] sm:h-[56vh] md:h-[64vh] min-h-[280px] sm:min-h-[400px] overflow-hidden">
+      <div className="case-study-hero-media relative h-[40vh] sm:h-[56vh] md:h-[64vh] min-h-[250px] sm:min-h-[400px] overflow-hidden">
         {(() => {
           if (!hv) {
             if (!hasImage) {
@@ -113,6 +112,7 @@ export function ProjectCaseStudy({
               <div className="absolute inset-0">
                 <iframe
                   src={embedUrl}
+                  title={`${project.title} video`}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -123,7 +123,7 @@ export function ProjectCaseStudy({
           if (kind === "video") {
             return (
               <div className="absolute inset-0">
-                <video src={hv} controls playsInline className="w-full h-full object-cover" />
+                <video src={hv} poster={project.bannerImage || undefined} controls playsInline preload="none" className="w-full h-full object-contain" />
               </div>
             );
           }
@@ -155,7 +155,7 @@ export function ProjectCaseStudy({
             <div className="absolute inset-0 bg-primary/10" />
           );
         })()}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-transparent" />
+        {!hv && <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent pointer-events-none" />}
       </div>
 
       <Container>

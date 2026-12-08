@@ -162,6 +162,9 @@ export function getPlayableVideoSources(url: string): string[] {
     return [url];
   }
 
+  // Query parameters may authorize a signed asset and must travel with it.
+  if (parsed.search) return [url];
+
   const uploadMarker = "/video/upload/";
   const idx = parsed.pathname.indexOf(uploadMarker);
   if (idx === -1) return [url];

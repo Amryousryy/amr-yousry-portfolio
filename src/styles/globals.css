@@ -2,6 +2,7 @@
 @import "./tokens/foundation.css";
 @import "./tokens/semantic.css";
 @import "./world/world.css";
+@import "./portfolio.css";
 
 @theme {
   --font-pixel: var(--font-press-start);

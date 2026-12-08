@@ -29,6 +29,8 @@ function getSessionId(): string {
 }
 
 export function trackEvent(event: AnalyticsEventType, payload: TrackPayload) {
+  if (typeof window === "undefined") return;
+  if (["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) return;
   try {
     const visitorHash = getVisitorHash();
     const sessionId = getSessionId();

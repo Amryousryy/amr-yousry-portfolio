@@ -130,7 +130,7 @@ afterEach(() => {
 describe("requiresRebuild (rebuild discrimination)", () => {
   it("never requires a rebuild for a static-fallback slug (always materialized)", () => {
     expect(requiresRebuild({ slug: "al-ghazal-egc" })).toBe(false);
-    expect(requiresRebuild({ slug: "nextgen-fitness-app", deployment: { state: "failed" } })).toBe(false);
+    expect(requiresRebuild({ slug: "hajj-conference-exhibition-2025", deployment: { state: "failed" } })).toBe(false);
   });
 
   it("requires a rebuild for a brand-new DB slug with no deployment record", () => {
@@ -240,7 +240,7 @@ describe("applyDeploymentForPublish", () => {
   });
 
   it("explicitly initializes the subdocument to not_required for a static slug", async () => {
-    const outcome = await applyDeploymentForPublish(PROJECT_ID, { slug: "retro-arcade-concept", deployment: null, now: nowFn });
+    const outcome = await applyDeploymentForPublish(PROJECT_ID, { slug: "icce-2026-medical-aesthetics-event-coverage", deployment: null, now: nowFn });
 
     expect(outcome.state).toBe("not_required");
     expect(mockTrigger).not.toHaveBeenCalled();

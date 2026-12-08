@@ -28,7 +28,8 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -128,7 +129,7 @@ export function Navbar() {
                   key={link.label} 
                   ref={i === 0 ? firstLinkRef : undefined}
                   href={link.href}
-                  onClick={() => trackNavigation(link)}
+                  onClick={() => { trackNavigation(link); setIsOpen(false); }}
                   className={cn(
                     "font-pixel text-sm tracking-widest py-3 min-h-[44px] flex items-center justify-center w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     link.isCTA ? "text-accent" : "text-text-dim hover:text-accent active:text-accent transition-colors"
