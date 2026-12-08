@@ -1,3 +1,9 @@
+/**
+ * Both modules are intentionally dependency-free (no DB / Next.js / env access)
+ * so they can be imported from server code, the client bundle, and tests.
+ */
+import { getCanonicalProjectSlug } from "@/lib/projects/canonical-slugs";
+
 export type AnalyticsEventType =
   | "page_view"
   | "project_card_click"
@@ -84,6 +90,25 @@ export function extractReferrerDomain(referrer: string): string | undefined {
   try {
     const url = new URL(referrer);
     return url.hostname.replace(/^www\./, "");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Extracts the canonical project slug from an analytics `path` (e.g.
+ * `/projects/nextgen-fitness-app` → `nextgen-fitness-app`). Returns undefined
+ * for non-project paths. Legacy slugs are resolved to their canonical form so
+ * page views always attribute to the canonical project identity.
+ */
+export function getProjectSlugFromPath(path: string): string | undefined {
+  try {
+    const url = new URL(path, "https://amryousry.com");
+    const segments = url.pathname.split("/").filter(Boolean);
+    if (segments.length !== 2 || segments[0] !== "projects") return undefined;
+    const raw = decodeURIComponent(segments[1]);
+    if (!raw.trim()) return undefined;
+    return getCanonicalProjectSlug(raw);
   } catch {
     return undefined;
   }

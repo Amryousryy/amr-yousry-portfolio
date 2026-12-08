@@ -18,6 +18,7 @@ import { getProjectBySlug as getStaticProjectBySlug } from "@/data/projects";
 import {
   getProjectBySlug,
   getPublicProjectSlugs,
+  getPublicProjectEntries,
   getPublicProjectForPreview,
   getFeaturedProjects,
 } from "@/lib/projects/public-projects";
@@ -99,6 +100,12 @@ describe("getProjectBySlug", () => {
     expect(result).toBeNull();
   });
 
+  it("does not expose a static version of a CMS draft", async () => {
+    mockFindOne.mockReturnValue({ lean: vi.fn().mockResolvedValue(makeDbDoc({ status: "draft" })) } as never);
+    await expect(getProjectBySlug("test-slug")).resolves.toBeNull();
+    expect(mockStaticBySlug).not.toHaveBeenCalled();
+  });
+
   it("returns null when DB fails and static also has no match", async () => {
     mockDbConnect.mockRejectedValue(new Error("Connection refused"));
     mockStaticBySlug.mockReturnValue(undefined);
@@ -114,9 +121,9 @@ describe("getPublicProjectSlugs", () => {
     mockFind.mockReturnValue({
       select: vi.fn().mockReturnValue({
         lean: vi.fn().mockResolvedValue([
-          { slug: "al-ghazal-egc" },
-          { slug: "housy-mobile-app" },
-          { slug: "taba-mobile-app-launch-campaign" },
+          { slug: "al-ghazal-egc", status: "published" },
+          { slug: "housy-mobile-app", status: "published" },
+          { slug: "taba-mobile-app-launch-campaign", status: "published" },
         ]),
       }),
     } as never);
@@ -148,8 +155,8 @@ describe("getPublicProjectSlugs", () => {
     mockFind.mockReturnValue({
       select: vi.fn().mockReturnValue({
         lean: vi.fn().mockResolvedValue([
-          { slug: "al-ghazal-exhibition" },
-          { slug: "nextgen-fitness-app" },
+          { slug: "al-ghazal-exhibition", status: "published" },
+          { slug: "nextgen-fitness-app", status: "published" },
         ]),
       }),
     } as never);
@@ -161,6 +168,25 @@ describe("getPublicProjectSlugs", () => {
     expect(result).not.toContain("al-ghazal-exhibition");
     expect(result).toContain("nextgen-fitness-app");
   });
+});
+
+it("excludes a static-backed CMS draft from the sitemap and uses CMS modification dates", async () => {
+  const updatedAt = new Date("2026-11-20T09:00:00Z");
+  mockFind.mockReturnValue({
+    select: vi.fn().mockReturnValue({
+      lean: vi.fn().mockResolvedValue([
+        { slug: "al-ghazal-exhibition", status: "published" },
+        { slug: "al-ghazal-egc", status: "draft" },
+        { slug: "nextgen-fitness-app", status: "published", updatedAt },
+      ]),
+    }),
+  } as never);
+
+  await expect(getPublicProjectEntries()).resolves.toEqual([
+    { slug: "nextgen-fitness-app", lastModified: updatedAt },
+    { slug: "retro-arcade-concept" },
+  ]);
+  await expect(getPublicProjectSlugs()).resolves.toContain("al-ghazal-egc");
 });
 
 describe("public mapping of admin fields (single source of truth)", () => {
@@ -324,15 +350,13 @@ describe("getPublicProjectForPreview (admin draft preview)", () => {
     expect(result).toBeNull();
   });
 
-  it("getProjectBySlug only ever queries published status (drafts cannot surface)", async () => {
+  it("keeps a CMS draft private even if the public read finds it", async () => {
     mockFindOne.mockReturnValue({ lean: vi.fn().mockResolvedValue(makeDbDoc({ status: "draft" })) } as never);
     mockStaticBySlug.mockReturnValue(undefined);
 
     const result = await getProjectBySlug("test-slug");
 
-    // The public lookup must structurally filter to published projects, so a
-    // draft can never be materialized through the public page.
-    expect(mockFindOne).toHaveBeenCalledWith({ slug: "test-slug", status: "published" });
-    expect(result).not.toBeNull();
+    expect(mockFindOne).toHaveBeenCalledWith({ slug: "test-slug" });
+    expect(result).toBeNull();
   });
 });

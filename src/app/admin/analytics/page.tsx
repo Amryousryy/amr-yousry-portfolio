@@ -117,7 +117,7 @@ export default function AnalyticsPage() {
               onClick={() => setRange(opt.value)}
               className={`px-4 py-2 text-[10px] font-bold uppercase tracking-wider transition-colors ${
                 range === opt.value
-                  ? "bg-accent text-background"
+                  ? "bg-accent text-on-accent"
                   : "text-foreground/50 hover:text-foreground hover:bg-primary/10"
               }`}
             >

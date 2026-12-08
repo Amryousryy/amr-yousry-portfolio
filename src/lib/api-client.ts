@@ -18,6 +18,8 @@ export interface BulkResult {
   successCount: number;
   failCount: number;
   failedIds: string[];
+  failures: { id: string; reasons: string[] }[];
+  deployment?: DeploymentOutcome;
 }
 
 export async function apiRequest<T>(

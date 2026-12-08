@@ -176,7 +176,7 @@ export default function MediaUploader({
             type="button"
             onClick={handleUrlSubmit}
             disabled={!manualUrl.trim()}
-            className="w-full py-2 bg-accent text-background text-xs font-medium uppercase tracking-widest hover:bg-accent/90 disabled:opacity-50"
+            className="w-full py-2 bg-accent text-on-accent text-xs font-medium uppercase tracking-widest hover:bg-accent/90 disabled:opacity-50"
           >
             <Check size={14} className="inline mr-2" />
             Add URL
@@ -195,7 +195,7 @@ export default function MediaUploader({
           <button
             type="button"
             onClick={() => setInputMode("url")}
-            className="px-4 py-2 bg-accent text-background text-xs font-bold uppercase tracking-widest"
+            className="px-4 py-2 bg-accent text-on-accent text-xs font-bold uppercase tracking-widest"
           >
             Enter URL Manually
           </button>
@@ -275,7 +275,7 @@ export default function MediaUploader({
             disabled={!canUseUpload}
             className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-wider transition-colors ${
               inputMode === "upload"
-                ? "bg-accent text-background"
+                ? "bg-accent text-on-accent"
                 : "bg-primary/10 text-foreground/40 hover:text-foreground disabled:opacity-30"
             }`}
           >
@@ -286,7 +286,7 @@ export default function MediaUploader({
             onClick={() => setInputMode("url")}
             className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-wider transition-colors ${
               inputMode === "url"
-                ? "bg-accent text-background"
+                ? "bg-accent text-on-accent"
                 : "bg-primary/10 text-foreground/40 hover:text-foreground"
             }`}
           >

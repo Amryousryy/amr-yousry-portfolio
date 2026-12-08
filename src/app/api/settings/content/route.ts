@@ -229,6 +229,7 @@ export async function PUT(req: Request) {
     );
     
     revalidatePath("/");
+    revalidatePath("/contact");
     return NextResponse.json({ success: true, data: settings.siteContent });
   } catch (error) {
     console.error("PUT_CONTENT_SETTINGS_ERROR:", error);

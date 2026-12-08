@@ -7,11 +7,9 @@ import { trackEvent } from "@/lib/tracker";
 import { event } from "@/lib/analytics";
 import { ChevronDown } from "lucide-react";
 import { FormEvent, useState } from "react";
-import SuccessState from "./SuccessState";
 
-export default function ContactForm() {
-  const [submitting, setSubmitting] = useState(false);
-  const [succeeded, setSucceeded] = useState(false);
+export default function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
+  const [handoffUrl, setHandoffUrl] = useState("");
   const [errors, setErrors] = useState<{name?: boolean; email?: boolean; message?: boolean}>({});
   const [formData, setFormData] = useState({
     name: "",
@@ -22,6 +20,7 @@ export default function ContactForm() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    setHandoffUrl("");
     setFormData(prev => ({ ...prev, [name]: value }));
     if (errors[name as keyof typeof errors]) {
       setErrors(prev => ({ ...prev, [name]: false }));
@@ -38,36 +37,23 @@ export default function ContactForm() {
     return !Object.values(newErrors).some(Boolean);
   };
 
-  const handleReset = () => {
-    setSucceeded(false);
-    setFormData({ name: "", email: "", service: "Creative Direction", message: "" });
-    setErrors({});
+  const trackHandoff = () => {
+    trackEvent("whatsapp_click", { path: window.location.pathname, label: formData.service });
+    event("whatsapp_click", { service: formData.service });
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    setSubmitting(true);
-
-    const whatsappNumber = staticContactContent.whatsapp.number;
     const message = `Hi Amr, I want to start a project.\n\nName: ${formData.name}\nEmail: ${formData.email}\nService: ${formData.service}\n\nProject Brief:\n${formData.message}`;
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
 
-    window.open(whatsappUrl, '_blank');
-    setSucceeded(true);
-    trackEvent("contact_cta_click", { path: window.location.pathname, label: formData.service });
-    trackEvent("form_submit", { path: window.location.pathname, label: formData.service });
-    event("contact_cta_click", { service: formData.service });
-    event("contact_form_submit", { service: formData.service });
-
-    setSubmitting(false);
+    setHandoffUrl(whatsappUrl);
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    trackHandoff();
   };
-
-  if (succeeded) {
-    return <SuccessState onReset={handleReset} />;
-  }
 
   return (
     <div id="project-inquiry" className="lg:col-span-7">
@@ -90,6 +76,7 @@ export default function ContactForm() {
           />
 
           <form
+            method="post"
             onSubmit={handleSubmit}
             className="relative z-10"
           >
@@ -188,8 +175,23 @@ export default function ContactForm() {
                 variant="primary"
                 className="w-full py-6 text-xs tracking-[0.22em] sm:tracking-[0.3em] font-bold"
               >
-                {submitting ? "Preparing your creative brief…" : staticContactContent.form.labels.submit.toUpperCase()}
+                Continue on WhatsApp
               </PixelButton>
+              {handoffUrl && (
+                <p className="mt-4 text-sm leading-relaxed text-text-dim" role="status">
+                  Review and send your message in WhatsApp. If it didn&apos;t open,{" "}
+                  <button
+                    type="button"
+                    className="text-accent underline"
+                    onClick={() => {
+                      trackHandoff();
+                      window.location.assign(handoffUrl);
+                    }}
+                  >
+                    open WhatsApp here
+                  </button>.
+                </p>
+              )}
             </div>
           </form>
         </div>

@@ -3,7 +3,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-type FilterStatus = "" | "published" | "draft" | "featured" | "archived";
+type FilterStatus = "" | "published" | "draft" | "featured";
 
 interface FilterBarProps {
   activeStatus: FilterStatus;
@@ -18,7 +18,6 @@ const STATUS_FILTERS: { label: string; value: FilterStatus }[] = [
   { label: "Published", value: "published" },
   { label: "Draft", value: "draft" },
   { label: "Featured", value: "featured" },
-  { label: "Archived", value: "archived" },
 ];
 
 const SORT_OPTIONS: { label: string; sort: string; order: string }[] = [

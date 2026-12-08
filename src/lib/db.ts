@@ -34,16 +34,19 @@ async function getResolvedUri(): Promise<string> {
       try {
         const originalServers = dns.getServers();
         dns.setServers(["8.8.8.8", "1.1.1.1"]);
-        const records = await dns.promises.resolveSrv(srvHost);
-        dns.setServers(originalServers);
-        const hosts = records
-          .sort((a, b) => a.priority - b.priority || a.weight - b.weight)
-          .map((r) => `${r.name}:${r.port}`);
-        const query = match[2].includes("?") ? match[2].split("?").slice(1).join("?") : suffix.split("?").slice(1).join("?");
-        const qs = query ? `?${query}&tls=true&retryWrites=true&w=majority` : "?tls=true&retryWrites=true&w=majority";
-        uri = `mongodb://${creds}${hosts.join(",")}${suffix.split("?")[0]}${qs}`;
+        try {
+          const records = await dns.promises.resolveSrv(srvHost);
+          const hosts = records
+            .sort((a, b) => a.priority - b.priority || a.weight - b.weight)
+            .map((r) => `${r.name}:${r.port}`);
+          const query = match[2].includes("?") ? match[2].split("?").slice(1).join("?") : suffix.split("?").slice(1).join("?");
+          const qs = query ? `?${query}&tls=true&retryWrites=true&w=majority` : "?tls=true&retryWrites=true&w=majority";
+          uri = `mongodb://${creds}${hosts.join(",")}${suffix.split("?")[0]}${qs}`;
+        } finally {
+          dns.setServers(originalServers);
+        }
       } catch {
-        dns.setServers(["8.8.8.8", "1.1.1.1"]);
+        // Resolution failed; treat URI as unreachable and fall through to the raw URI.
       }
     }
   }

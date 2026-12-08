@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -24,8 +25,20 @@ interface ProjectsClientProps {
 }
 
 export function ProjectsClient({ projects }: ProjectsClientProps) {
-  const [activeFilter, setActiveFilter] = useState("all");
+  return (
+    <Suspense fallback={<ProjectsArchive projects={projects} activeFilter="all" />}>
+      <ProjectsArchiveWithFilter projects={projects} />
+    </Suspense>
+  );
+}
 
+function ProjectsArchiveWithFilter({ projects }: ProjectsClientProps) {
+  const category = useSearchParams().get("category");
+  const activeFilter = PROJECT_CATEGORIES.find(({ value }) => value === category)?.value ?? "all";
+  return <ProjectsArchive projects={projects} activeFilter={activeFilter} />;
+}
+
+function ProjectsArchive({ projects, activeFilter }: ProjectsClientProps & { activeFilter: string }) {
   const filteredProjects = activeFilter === "all"
     ? projects
     : projects.filter((p) => p.categories?.includes(activeFilter));
@@ -68,8 +81,14 @@ export function ProjectsClient({ projects }: ProjectsClientProps) {
         {PROJECT_CATEGORIES.map((cat) => (
           <button
             key={cat.value}
+            type="button"
+            aria-pressed={activeFilter === cat.value}
             onClick={() => {
-              setActiveFilter(cat.value);
+              if (cat.value === activeFilter) return;
+              const url = new URL(window.location.href);
+              if (cat.value === "all") url.searchParams.delete("category");
+              else url.searchParams.set("category", cat.value);
+              window.history.pushState(null, "", url);
               trackEvent("category_filter_click", { path: "/projects", category: cat.value });
               event("category_filter_click", { category: cat.value, page: "/projects" });
             }}
@@ -83,6 +102,8 @@ export function ProjectsClient({ projects }: ProjectsClientProps) {
           </button>
         ))}
       </div>
+
+      <p className="sr-only" role="status">{filteredProjects.length} projects</p>
 
       {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">

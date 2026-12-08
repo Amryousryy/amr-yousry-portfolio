@@ -26,7 +26,7 @@ export default function AdminError({ error, reset }: AdminErrorProps) {
       </p>
       <button
         onClick={() => reset()}
-        className="flex items-center space-x-2 px-6 py-3 bg-accent text-background font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-all"
+        className="flex items-center space-x-2 px-6 py-3 bg-accent text-on-accent font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-all"
       >
         <RefreshCw size={16} />
         <span>Try Again</span>

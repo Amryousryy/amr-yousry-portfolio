@@ -12,7 +12,8 @@ import {
   Globe,
   Home,
   User,
-  Mail
+  Mail,
+  Star
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -28,6 +29,7 @@ const menuGroups = [
     title: "Projects",
     items: [
       { name: "Projects", icon: FolderKanban, href: "/admin/projects" },
+      { name: "Homepage", icon: Star, href: "/admin/homepage" },
     ]
   },
   {
@@ -52,7 +54,7 @@ export default function AdminSidebar() {
       <div className="p-6">
         <div className="flex items-center space-x-3 mb-8">
           <div className="w-10 h-10 rounded-sm bg-accent flex items-center justify-center">
-            <Globe className="text-background" size={20} />
+            <Globe className="text-on-accent" size={20} />
           </div>
           <div>
             <span className="font-display font-bold uppercase tracking-widest text-xs block">Website</span>
@@ -62,7 +64,7 @@ export default function AdminSidebar() {
 
         <Link 
           href="/admin/projects/new"
-          className="flex items-center justify-center space-x-2 w-full py-3 bg-accent text-background font-bold uppercase tracking-widest text-[10px] hover:bg-accent/90 transition-colors mb-8"
+          className="flex items-center justify-center space-x-2 w-full py-3 bg-accent text-on-accent font-bold uppercase tracking-widest text-[10px] hover:bg-accent/90 transition-colors mb-8"
         >
           <Plus size={14} />
           <span>New Project</span>

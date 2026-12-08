@@ -91,6 +91,7 @@ export default function HeroSettingsPage() {
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to update hero settings");
+      setUnsavedSubmitting(false);
     }
   });
 
@@ -153,14 +154,14 @@ export default function HeroSettingsPage() {
                 <button
                   type="button"
                   onClick={() => field.onChange("draft")}
-                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "draft" ? "bg-yellow-500 text-background" : "text-foreground/40 hover:text-foreground"}`}
+                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "draft" ? "bg-yellow-500 text-brand-blue" : "text-foreground/40 hover:text-foreground"}`}
                 >
                   Draft
                 </button>
                 <button
                   type="button"
                   onClick={() => field.onChange("published")}
-                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "published" ? "bg-green-500 text-background" : "text-foreground/40 hover:text-foreground"}`}
+                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "published" ? "bg-green-500 text-brand-blue" : "text-foreground/40 hover:text-foreground"}`}
                 >
                   Published
                 </button>
@@ -186,7 +187,7 @@ export default function HeroSettingsPage() {
             type="button"
             onClick={handleFormSubmit}
             disabled={mutation.isPending || isSubmitting}
-            className="flex items-center space-x-3 px-8 py-3 bg-accent text-background font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-transform disabled:opacity-50"
+            className="flex items-center space-x-3 px-8 py-3 bg-accent text-on-accent font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-transform disabled:opacity-50"
           >
             {mutation.isPending || isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
             <span>{mutation.isPending || isSubmitting ? "Saving..." : "Save Hero Settings"}</span>

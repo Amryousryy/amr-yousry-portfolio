@@ -30,7 +30,7 @@ export default function EmptyState({
         </div>
         <Link
           href="/admin/projects/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-background text-xs font-medium uppercase tracking-tight hover:bg-accent/90 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-on-accent text-xs font-medium uppercase tracking-tight hover:bg-accent/90 transition-colors"
         >
           <Plus size={14} />
           <span>New Project</span>

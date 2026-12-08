@@ -29,18 +29,19 @@ export default function ProjectReadinessPanel({ result, onClose }: Props) {
 
   const blocking = result.issues.filter(i => i.severity === "blocking");
   const warnings = result.issues.filter(i => i.severity === "warning");
+  const isReady = result.isPublishReady;
 
   return (
     <div className="border border-primary/10 bg-primary/5 p-4 space-y-3">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
-          {result.isPublishReady ? (
+          {isReady ? (
             <AlertTriangle size={16} className="text-[var(--color-warning)]" />
           ) : (
             <AlertCircle size={16} className="text-[var(--color-danger)]" />
           )}
-          <span className={`text-xs font-bold uppercase tracking-wider ${result.isPublishReady ? "text-[var(--color-warning)]" : "text-[var(--color-danger)]"}`}>
-            {result.isPublishReady ? "Publish Ready" : "Needs Attention"}
+          <span className={`text-xs font-bold uppercase tracking-wider ${isReady ? "text-[var(--color-warning)]" : "text-[var(--color-danger)]"}`}>
+            {isReady ? "Ready to Publish" : "Required Items Missing"}
           </span>
         </div>
         {onClose && (
@@ -50,12 +51,18 @@ export default function ProjectReadinessPanel({ result, onClose }: Props) {
         )}
       </div>
 
+      <p className="text-[11px] text-foreground/55 leading-relaxed">
+        {isReady
+          ? "This project can be published now. The items below are recommended improvements and do not block publishing."
+          : "Complete the required items to publish. Recommended items never block publishing."}
+      </p>
+
       <div className="flex gap-4 text-[10px] text-foreground/60">
         {blocking.length > 0 && (
-          <span className="text-[var(--color-danger-light)]">{blocking.length} blocking</span>
+          <span className="text-[var(--color-danger-light)]">{blocking.length} required</span>
         )}
         {warnings.length > 0 && (
-          <span className="text-[var(--color-warning)]">{warnings.length} warning{warnings.length !== 1 ? "s" : ""}</span>
+          <span className="text-[var(--color-warning)]">{warnings.length} recommended</span>
         )}
       </div>
 

@@ -7,9 +7,10 @@ import type { PublicContactContent } from "@/lib/contact-content-normalizer";
 
 interface ContactSectionProps {
   contactData?: PublicContactContent;
+  headingLevel?: 1 | 2;
 }
 
-export default function ContactSection({ contactData }: ContactSectionProps) {
+export default function ContactSection({ contactData, headingLevel = 2 }: ContactSectionProps) {
   const contactContent = contactData
     ? {
         ...staticContactContent,
@@ -17,7 +18,7 @@ export default function ContactSection({ contactData }: ContactSectionProps) {
         subheading: contactData.subheading || staticContactContent.subheading,
         availability: contactData.availability || staticContactContent.availability,
         socials: contactData.socials,
-        whatsapp: { ...staticContactContent.whatsapp, number: contactData.whatsappNumber },
+        whatsapp: { ...staticContactContent.whatsapp, number: contactData.whatsappNumber || staticContactContent.whatsapp.number },
       }
     : staticContactContent;
 
@@ -30,17 +31,18 @@ export default function ContactSection({ contactData }: ContactSectionProps) {
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           <ContactLeft
+            headingLevel={headingLevel}
             content={{
               heading: contactContent.heading,
               subheading: contactContent.subheading,
               availability: contactContent.availability,
             }}
             email={contactData?.email}
-            whatsappNumber={contactData?.whatsappNumber}
+            whatsappNumber={contactContent.whatsapp.number}
             socials={contactData?.socials}
           />
 
-          <ContactForm />
+          <ContactForm whatsappNumber={contactContent.whatsapp.number} />
         </div>
       </Container>
     </Section>

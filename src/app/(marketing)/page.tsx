@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import HeroSection from "@/components/sections/hero";
 import { HeroAmbience } from "@/components/sections/hero/HeroAmbience";
 import BrandMarquee from "@/components/ui/BrandMarquee";
-import ProjectsSection from "@/components/sections/projects";
-import AboutSection from "@/components/sections/about";
-import ContactSection from "@/components/sections/contact";
 import { Section } from "@/components/ui/section";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { getFeaturedProjects } from "@/lib/projects/public-projects";
 import { getPublishedHeroContent } from "@/lib/public-homepage-content";
 import { getPublishedAboutContent } from "@/lib/public-homepage-content";
 import { getPublishedContactContent } from "@/lib/public-contact-content";
+
+const ProjectsSection = dynamic(() => import("@/components/sections/projects"));
+const AboutSection = dynamic(() => import("@/components/sections/about"));
+const ContactSection = dynamic(() => import("@/components/sections/contact"));
 
 export const metadata: Metadata = {
   alternates: {
@@ -43,7 +45,7 @@ export default async function Home() {
       {/* Section transition: BrandMarquee → Projects */}
       <div className="h-px md:h-[2px] bg-gradient-to-r from-transparent via-line-faint to-transparent" />
 
-      <div data-reveal><ProjectsSection projects={featuredProjects} /></div>
+      <ProjectsSection projects={featuredProjects} />
       <div data-reveal><AboutSection aboutData={aboutContent} /></div>
       <div data-reveal><ContactSection contactData={contactData} /></div>
     </ScrollReveal>

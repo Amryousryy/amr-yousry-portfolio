@@ -244,15 +244,6 @@ export async function GET(req: Request) {
     return NextResponse.json(response);
   } catch (error) {
     console.error("SUMMARY_GET_ERROR:", error);
-    return NextResponse.json({
-      overview: { totalVisits: 0, uniqueVisitors: 0, visitsToday: 0, visits7d: 0, visits30d: 0, projectDetailViews: 0, contactActions: 0, topProject: null, topReferrer: null },
-      trend: [],
-      topPages: [],
-      topProjects: [],
-      conversions: [],
-      devices: [],
-      referrers: [],
-      recentEvents: [],
-    });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

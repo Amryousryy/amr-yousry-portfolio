@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     await dbConnect();
   } catch (error) {
     console.error("DB_CONNECT_ERROR:", error);
-    return successResponse([]);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 
   try {
@@ -47,6 +47,6 @@ export async function GET(req: Request) {
     return successResponse(logs, pagination);
   } catch (error) {
     console.error("GET_ACTIVITY_ERROR:", error);
-    return successResponse([]);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

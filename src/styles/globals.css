@@ -209,12 +209,8 @@
   align-items: center;
   justify-content: center;
   background: #090612;
-  backdrop-filter: blur(1px);
-  -webkit-backdrop-filter: blur(1px);
-  transition:
-    opacity 350ms cubic-bezier(0.4, 0, 0.2, 1),
-    backdrop-filter 350ms ease,
-    -webkit-backdrop-filter 350ms ease;
+  pointer-events: none;
+  animation: bootIntro 850ms ease-out both;
 }
 
 /* Subtle purple atmospheric wash */
@@ -237,21 +233,9 @@
   z-index: 2;
 }
 
-.boot-overlay--ready {
-  /* triggers final glow via child selectors */
-}
-
-.boot-overlay--exit {
-  opacity: 0;
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
-  pointer-events: none;
-}
-
-/* Scroll lock */
-body.boot-locked {
-  overflow: hidden;
-  touch-action: none;
+@keyframes bootIntro {
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
 }
 
 /* -- Scanline overlay (subtle CRT) -- */
@@ -550,9 +534,8 @@ body.boot-locked {
 /* ═══════════════════════════════════════════════
    HERO AMBIENCE v4 — Cinematic Polish
    
-   Design: Single focal light + 3 depth layers
-   Principle: Feel the atmosphere, not the animation
-   All transform/opacity/blur only. GPU-friendly.
+   Static, feathered gradients keep the lighting behind the
+   scroll animation without compositing moving blur layers.
    ═══════════════════════════════════════════════ */
 
 /* -- P1: Focal Light — the dominant visual anchor -- */
@@ -573,23 +556,15 @@ body.boot-locked {
     rgba(251, 191, 36, 0.008) 50%,
     transparent 75%
   );
-  filter: blur(50px);
   pointer-events: none;
-  will-change: opacity;
-  animation: heroFocalBreath 32s ease-in-out infinite;
+  opacity: 0.9;
 }
 
-@keyframes heroFocalBreath {
-  0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
-}
-
-/* -- LAYER 1: Background — large, blurry, very slow -- */
+/* Background lights */
 .hero-layer-bg {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .hero-layer-bg--warm {
@@ -598,8 +573,6 @@ body.boot-locked {
   top: -300px;
   right: -250px;
   background: radial-gradient(circle, rgba(234, 88, 12, 0.025) 0%, transparent 65%);
-  filter: blur(60px);
-  animation: heroDriftBg 40s ease-in-out infinite;
 }
 
 .hero-layer-bg--cool {
@@ -608,28 +581,13 @@ body.boot-locked {
   bottom: -280px;
   left: -220px;
   background: radial-gradient(circle, rgba(251, 146, 60, 0.018) 0%, transparent 60%);
-  filter: blur(55px);
-  animation: heroDriftBg2 45s ease-in-out infinite;
 }
 
-@keyframes heroDriftBg {
-  0%, 100% { transform: translate(0, 0); }
-  30% { transform: translate(-15px, 10px); }
-  60% { transform: translate(10px, -8px); }
-}
-
-@keyframes heroDriftBg2 {
-  0%, 100% { transform: translate(0, 0); }
-  35% { transform: translate(12px, -10px); }
-  65% { transform: translate(-10px, 8px); }
-}
-
-/* -- LAYER 2: Mid — moderate blur, moderate speed -- */
+/* Mid lights */
 .hero-layer-mid {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .hero-layer-mid--a {
@@ -638,8 +596,6 @@ body.boot-locked {
   top: 15%;
   right: 10%;
   background: radial-gradient(circle, rgba(251, 191, 36, 0.015) 0%, transparent 55%);
-  filter: blur(35px);
-  animation: heroDriftMid 30s ease-in-out infinite;
 }
 
 .hero-layer-mid--b {
@@ -648,29 +604,13 @@ body.boot-locked {
   bottom: 10%;
   left: 12%;
   background: radial-gradient(circle, rgba(234, 88, 12, 0.012) 0%, transparent 50%);
-  filter: blur(30px);
-  animation: heroDriftMid2 34s ease-in-out infinite;
 }
 
-@keyframes heroDriftMid {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-10px, 8px); }
-  50% { transform: translate(6px, -5px); }
-  75% { transform: translate(-4px, 10px); }
-}
-
-@keyframes heroDriftMid2 {
-  0%, 100% { transform: translate(0, 0); }
-  30% { transform: translate(8px, -6px); }
-  60% { transform: translate(-8px, 4px); }
-}
-
-/* -- LAYER 3: Foreground — smaller, faster, barely visible -- */
+/* Foreground lights */
 .hero-layer-fg {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .hero-layer-fg--a {
@@ -679,8 +619,6 @@ body.boot-locked {
   top: 30%;
   left: 20%;
   background: radial-gradient(circle, rgba(251, 191, 36, 0.01) 0%, transparent 50%);
-  filter: blur(15px);
-  animation: heroDriftFg 22s ease-in-out infinite;
 }
 
 .hero-layer-fg--b {
@@ -689,45 +627,6 @@ body.boot-locked {
   bottom: 25%;
   right: 18%;
   background: radial-gradient(circle, rgba(251, 146, 60, 0.008) 0%, transparent 45%);
-  filter: blur(12px);
-  animation: heroDriftFg2 26s ease-in-out infinite;
-}
-
-@keyframes heroDriftFg {
-  0%, 100% { transform: translate(0, 0); }
-  33% { transform: translate(6px, -4px); }
-  66% { transform: translate(-5px, 5px); }
-}
-
-@keyframes heroDriftFg2 {
-  0%, 100% { transform: translate(0, 0); }
-  40% { transform: translate(-5px, 3px); }
-  70% { transform: translate(4px, -5px); }
-}
-
-/* -- Light sweep — barely perceptible horizontal shimmer -- */
-.hero-sweep {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 35%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(251, 191, 36, 0.005) 40%,
-    rgba(251, 146, 60, 0.012) 50%,
-    rgba(251, 191, 36, 0.005) 60%,
-    transparent 100%
-  );
-  pointer-events: none;
-  animation: heroSweep 35s linear infinite;
-  animation-delay: 5s;
-}
-
-@keyframes heroSweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(700%); }
 }
 
 /* -- Atmospheric dust — 2 particles max, barely visible -- */
@@ -735,7 +634,6 @@ body.boot-locked {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 .hero-dust--1 {
@@ -744,7 +642,7 @@ body.boot-locked {
   top: 35%;
   left: 25%;
   background: rgba(251, 191, 36, 0.12);
-  animation: heroDust1 30s ease-in-out infinite;
+  opacity: 0.11;
 }
 
 .hero-dust--2 {
@@ -753,18 +651,7 @@ body.boot-locked {
   top: 55%;
   right: 30%;
   background: rgba(251, 146, 60, 0.08);
-  animation: heroDust2 36s ease-in-out infinite;
-  animation-delay: 10s;
-}
-
-@keyframes heroDust1 {
-  0%, 100% { transform: translate(0, 0); opacity: 0.08; }
-  50% { transform: translate(8px, -12px); opacity: 0.14; }
-}
-
-@keyframes heroDust2 {
-  0%, 100% { transform: translate(0, 0); opacity: 0.06; }
-  50% { transform: translate(-6px, 8px); opacity: 0.1; }
+  opacity: 0.08;
 }
 
 /* -- Cursor glow — light that follows, never leads -- */
@@ -775,14 +662,13 @@ body.boot-locked {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(251, 146, 60, 0.025) 0%, rgba(234, 88, 12, 0.008) 35%, transparent 70%);
   pointer-events: none;
-  will-change: transform, opacity;
-  filter: blur(20px);
   opacity: 0;
   transition: opacity 1.2s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .hero-cursor-glow--active {
   opacity: 1;
+  will-change: transform, opacity;
 }
 
 /* ═══════════════════════════════════════════════
@@ -856,18 +742,6 @@ body.boot-locked {
 
 /* -- Reduced motion: freeze everything, show content immediately -- */
 @media (prefers-reduced-motion: reduce) {
-  .hero-focal,
-  .hero-layer-bg,
-  .hero-layer-bg--warm,
-  .hero-layer-bg--cool,
-  .hero-layer-mid,
-  .hero-layer-mid--a,
-  .hero-layer-mid--b,
-  .hero-layer-fg,
-  .hero-layer-fg--a,
-  .hero-layer-fg--b,
-  .hero-sweep,
-  .hero-dust,
   .hero-reveal-headline,
   .hero-reveal-paragraph,
   .hero-reveal-cta {
@@ -885,7 +759,7 @@ body.boot-locked {
 }
 
 /* ═══════════════════════════════════════════════
-   HERO SCROLL-DRIVEN FRAME SEQUENCE (V1.1-E)
+   HERO SCROLL-DRIVEN FRAME SEQUENCE
 
    Scroll position maps deterministically to a frame index:
      frameIndex = round(progress * (FRAME_COUNT - 1))
@@ -893,13 +767,13 @@ body.boot-locked {
    The scroll position is the only source of truth, so the
    sequence is perfectly reversible for free.
 
-   Track 300svh with a 100svh sticky stage gives 200svh of
-   travel across 187 frames (~1 frame per 1.07svh of scroll).
+   The 100svh sticky stage gives 160svh of scroll travel on
+   desktop and 140svh on stacked layouts.
    ═══════════════════════════════════════════════ */
 
 .hero-scroll-track {
   position: relative;
-  height: 300svh;
+  height: 260svh;
 }
 
 /* The marketing shell wraps every section in <main class="pt-20">, so the hero
@@ -912,6 +786,7 @@ body.boot-locked {
    clears the navigation comfortably already and its composition is unchanged. */
 @media (max-width: 1023.98px) {
   .hero-scroll-track {
+    height: 240svh;
     margin-top: -5rem;
   }
 }
@@ -1039,46 +914,28 @@ body.boot-locked {
   }
 }
 
-/* The global reset clamps every canvas to max-width:100%, which squashed the
-   16:9 frame down to the column width and visibly distorted the character on
-   every viewport whose box was narrower than 16:9 - 320px was being squeezed to
-   0.83:1 instead of 1.78:1. The frame keeps its exact source ratio; only the
-   transparent margin is clipped by .hero-frames' overflow. */
-.hero-frames-canvas {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  /* The opening frame is the composition the visitor lands on, so it is optically
-     centred rather than geometrically centred. Its body spans x = 783..1063, i.e. a
-     centre of 923/1920 = 48.07%, which leaves it 1.93% of the canvas width left of
-     the canvas midpoint. Adding exactly that fraction re-centres the opening frame
-     in pure CSS at every viewport, with no measurement code and no change to the
-     renderer. Later frames drift right as the character turns; that travel is the
-     sequence's own motion and is deliberately not cancelled out. */
-  transform: translate(calc(-50% + 1.93%), -50%);
-  display: block;
-  max-width: none;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* First-frame placeholder. Occupies exactly the box the canvas will take, so the
-   handover is pixel-aligned. It carries the identical optical nudge as the canvas
-   so the two overlap perfectly for the few frames before the canvas takes over. */
+/* Centered 480×816 crop of the original 1920×1080 canvas. Both surfaces use
+   the original frame scale and the same 37px optical offset, expressed in
+   crop coordinates, so the poster and animation are aligned. */
+.hero-frames-canvas,
 .hero-frames-placeholder {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(calc(-50% + 1.93%), -50%);
-  height: 100%;
+  transform: translate(calc(-50% + 7.72%), -50%);
+  display: block;
+  height: calc(100% * 816 / 1080);
   width: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 480 / 816;
   max-width: none;
   object-fit: fill;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.hero-frames:not(.hero-frames--painted) .hero-frames-canvas {
+  visibility: hidden;
 }
 
 .hero-frames--painted .hero-frames-placeholder {
@@ -1152,10 +1009,4 @@ body.boot-locked {
   a, button, [role="button"], [role="link"], [role="menuitem"], [role="option"], [role="tab"], [role="switch"], label, input, select, textarea, nav a, summary {
     cursor: url('/images/cursor/cursor-hover.svg') 12 2, pointer;
   }
-}
-
-/* Hide footer while the boot overlay is mounted so the RSC-stream reveal
-   cannot displace it and register a CLS; it re-appears at final layout. */
-.boot-overlay ~ footer {
-  visibility: hidden;
 }

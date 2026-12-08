@@ -14,12 +14,12 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           <span className="text-red-400 font-pixel text-lg">!</span>
         </div>
         <h1 className="text-3xl font-display font-bold uppercase tracking-tighter mb-4">System Error</h1>
-        <p className="text-zinc-400 mb-8 max-w-md mx-auto">
+        <p className="text-foreground/60 mb-8 max-w-md mx-auto">
           An unexpected error occurred. Please try again.
         </p>
         <button
           onClick={() => reset()}
-          className="inline-block px-8 py-3 bg-accent text-background font-bold uppercase tracking-widest pixel-border hover:bg-accent/80 transition-all"
+          className="inline-block px-8 py-3 bg-accent text-on-accent font-bold uppercase tracking-widest pixel-border hover:bg-accent/80 transition-all"
         >
           Try Again
         </button>

@@ -79,6 +79,7 @@ export default function SiteContentManagerPage() {
     },
     onError: (error: Error) => {
       toast.error(error.message || "Failed to update site content");
+      setUnsavedSubmitting(false);
     }
   });
 
@@ -156,14 +157,14 @@ export default function SiteContentManagerPage() {
                 <button
                   type="button"
                   onClick={() => field.onChange("draft")}
-                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "draft" ? "bg-yellow-500 text-background" : "text-foreground/40 hover:text-foreground"}`}
+                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "draft" ? "bg-yellow-500 text-brand-blue" : "text-foreground/40 hover:text-foreground"}`}
                 >
                   Draft
                 </button>
                 <button
                   type="button"
                   onClick={() => field.onChange("published")}
-                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "published" ? "bg-green-500 text-background" : "text-foreground/40 hover:text-foreground"}`}
+                  className={`px-4 py-2 text-[10px] font-bold uppercase transition-all ${field.value === "published" ? "bg-green-500 text-brand-blue" : "text-foreground/40 hover:text-foreground"}`}
                 >
                   Published
                 </button>
@@ -189,7 +190,7 @@ export default function SiteContentManagerPage() {
             type="button"
             onClick={handleSubmitClick}
             disabled={mutation.isPending || isSubmitting}
-            className="flex items-center space-x-3 px-8 py-3 bg-accent text-background font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-transform disabled:opacity-50"
+            className="flex items-center space-x-3 px-8 py-3 bg-accent text-on-accent font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-transform disabled:opacity-50"
           >
             {mutation.isPending || isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
             <span>{mutation.isPending || isSubmitting ? "Saving..." : "Save All Content"}</span>
@@ -202,7 +203,7 @@ export default function SiteContentManagerPage() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as "about" | "contact")}
-            className={`flex items-center space-x-3 px-6 py-3 text-[10px] font-bold uppercase transition-all ${activeTab === tab.id ? 'bg-accent text-background' : 'text-foreground/40 hover:text-foreground'}`}
+            className={`flex items-center space-x-3 px-6 py-3 text-[10px] font-bold uppercase transition-all ${activeTab === tab.id ? 'bg-accent text-on-accent' : 'text-foreground/40 hover:text-foreground'}`}
           >
             <tab.icon size={14} />
             <span>{tab.name}</span>

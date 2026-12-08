@@ -173,6 +173,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     try {
       revalidatePath("/");
       revalidatePath("/projects");
+      revalidatePath("/sitemap.xml");
       if (validation.data.slug) revalidatePath(`/projects/${validation.data.slug}`);
       if (currentProject?.slug && currentProject.slug !== validation.data.slug) {
         revalidatePath(`/projects/${currentProject.slug}`);
@@ -262,6 +263,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     try {
       revalidatePath("/");
       revalidatePath("/projects");
+      revalidatePath("/sitemap.xml");
       if (deletedSlug) revalidatePath(`/projects/${deletedSlug}`);
     } catch (revalError) {
       console.error("REVALIDATE_ERROR:", revalError);

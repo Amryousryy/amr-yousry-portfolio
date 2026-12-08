@@ -30,9 +30,9 @@ export default function BrandMarquee() {
   }
 
   return (
-    <div className="bg-brand-blue/80 border-y border-slate-800/50 py-8 md:py-12 overflow-hidden">
+    <div className="brand-marquee bg-surface/80 border-y border-line py-8 md:py-12 overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 mb-6 md:mb-8">
-        <p className="font-pixel text-brand-cyan/60 text-[11px] tracking-[0.3em] uppercase text-center">
+        <p className="font-pixel text-foreground/60 text-[11px] tracking-[0.3em] uppercase text-center">
           Trusted By
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function BrandMarquee() {
                   />
                 </BrandLogoWrapper>
               ) : (
-                <span className="font-pixel text-white/70 text-sm whitespace-nowrap">
+                <span className="font-pixel text-foreground/70 text-sm whitespace-nowrap">
                   {brand.name}
                 </span>
               )}
@@ -85,7 +85,7 @@ export default function BrandMarquee() {
                   />
                 </BrandLogoWrapper>
               ) : (
-                <span className="font-pixel text-white/70 text-sm whitespace-nowrap">
+                <span className="font-pixel text-foreground/70 text-sm whitespace-nowrap">
                   {brand.name}
                 </span>
               )}
@@ -94,8 +94,8 @@ export default function BrandMarquee() {
         </div>
         
         {/* Subtle fade edges - reduced width to preserve logo visibility */}
-        <div className="absolute top-0 left-0 w-8 sm:w-16 h-full bg-gradient-to-r from-brand-blue/95 to-transparent z-10 pointer-events-none" />
-        <div className="absolute top-0 right-0 w-8 sm:w-16 h-full bg-gradient-to-l from-brand-blue/95 to-transparent z-10 pointer-events-none" />
+        <div className="absolute top-0 left-0 w-8 sm:w-16 h-full bg-gradient-to-r from-surface/95 to-transparent z-10 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-8 sm:w-16 h-full bg-gradient-to-l from-surface/95 to-transparent z-10 pointer-events-none" />
       </div>
       
 

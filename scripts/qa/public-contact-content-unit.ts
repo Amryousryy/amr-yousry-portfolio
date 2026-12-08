@@ -133,6 +133,14 @@ const emptyWhatsappResult = normalizeContactContent({
   whatsappNumber: "",
 });
 assert(emptyWhatsappResult.whatsappNumber === FALLBACK_CONTACT.whatsappNumber, "empty whatsapp falls back");
+assert(normalizeContactContent({
+  status: "published",
+  whatsappNumber: "+20 (123) 456-7890",
+}).whatsappNumber === "201234567890", "formatted international whatsapp is normalized");
+assert(normalizeContactContent({
+  status: "published",
+  whatsappNumber: "call me",
+}).whatsappNumber === FALLBACK_CONTACT.whatsappNumber, "invalid whatsapp falls back");
 
 const partialSocialResult = normalizeContactContent({
   status: "published",

@@ -33,6 +33,8 @@ A premium creative portfolio built with Next.js 16, featuring high-converting mu
 
 ### 1. Install dependencies
 
+Use Node.js 24, as specified in `.nvmrc`.
+
 ```bash
 npm install
 ```

@@ -128,7 +128,9 @@ export function normalizeContactContent(
   if (!isPublished(siteContent)) return fallback;
 
   const email = toPlainText(siteContent.contactEmail).trim();
-  const whatsappNumber = toPlainText(siteContent.whatsappNumber).trim();
+  const whatsappNumber = toPlainText(siteContent.whatsappNumber).trim()
+    .replace(/[\s()-]/g, "")
+    .replace(/^(\+|00)/, "");
   const socialLinks = siteContent.socialLinks as Record<string, unknown> | undefined;
 
   const heading = toPlainText(siteContent.contactHeading).trim() || fallback.heading;
@@ -136,7 +138,7 @@ export function normalizeContactContent(
   const availability = toPlainText(siteContent.contactAvailability).trim() || fallback.availability;
 
   const validEmail = isValidEmail(email) ? email : fallback.email;
-  const validWhatsapp = whatsappNumber || fallback.whatsappNumber;
+  const validWhatsapp = /^[1-9][0-9]{7,14}$/.test(whatsappNumber) ? whatsappNumber : fallback.whatsappNumber;
   const socials = normalizeSocialLinks(socialLinks);
 
   return {

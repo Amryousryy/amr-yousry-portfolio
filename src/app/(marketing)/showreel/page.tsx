@@ -130,7 +130,7 @@ export default function ShowreelPage() {
                   </p>
                   <Link
                     href="/projects"
-                    className="font-pixel text-accent text-[10px] tracking-widest uppercase border-2 border-accent px-6 py-3 hover:bg-accent hover:text-surface transition-colors"
+                    className="font-pixel text-accent text-[10px] tracking-widest uppercase border-2 border-accent px-6 py-3 hover:bg-accent hover:text-on-accent transition-colors"
                   >
                     Browse Projects
                   </Link>

@@ -25,9 +25,9 @@ yarn-error.log*
 *.ps1
 
 # local env files
-.env*.local
 .env
-.env.vercel
+.env.*
+!.env.example
 
 # vercel
 .vercel

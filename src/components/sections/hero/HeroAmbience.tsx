@@ -1,79 +1,60 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 
-/**
- * HeroAmbience — Cursor-reactive glow
- *
- * v4: Light that follows, never leads.
- * Fades in when entering hero, fades out when leaving.
- * Lags naturally behind cursor. Never snaps.
- */
+/** Smooth cursor glow that only animates while the pointer moves. */
 export function HeroAmbience() {
   const glowRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef(0);
-  const targetRef = useRef({ x: 0, y: 0 });
-  const currentRef = useRef({ x: 0, y: 0 });
-  const activeRef = useRef(false);
-
-  const setActive = useCallback((active: boolean) => {
-    activeRef.current = active;
-    const glow = glowRef.current;
-    if (!glow) return;
-    if (active) {
-      glow.classList.add("hero-cursor-glow--active");
-    } else {
-      glow.classList.remove("hero-cursor-glow--active");
-    }
-  }, []);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches) return;
 
-    const section = document.querySelector('[data-hero-section]');
-    if (!section) return;
+    const glow = glowRef.current;
+    const section = document.querySelector("[data-hero-section]");
+    if (!glow || !section) return;
 
-    const handleMouseMove = (e: Event) => {
-      const me = e as MouseEvent;
-      const rect = (me.currentTarget as HTMLElement).getBoundingClientRect();
-      targetRef.current.x = me.clientX - rect.left;
-      targetRef.current.y = me.clientY - rect.top;
-    };
-
-    const handleMouseEnter = () => setActive(true);
-    const handleMouseLeave = () => setActive(false);
+    let raf = 0;
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
 
     const tick = () => {
-      const glow = glowRef.current;
-      if (!glow) return;
+      raf = 0;
+      const dx = target.x - current.x;
+      const dy = target.y - current.y;
+      const moving = Math.max(Math.abs(dx), Math.abs(dy)) > 0.5;
+      current.x = moving ? current.x + dx * 0.03 : target.x;
+      current.y = moving ? current.y + dy * 0.03 : target.y;
+      glow.style.transform = `translate(${current.x - 225}px, ${current.y - 225}px)`;
+      if (moving) raf = requestAnimationFrame(tick);
+    };
 
-      currentRef.current.x += (targetRef.current.x - currentRef.current.x) * 0.03;
-      currentRef.current.y += (targetRef.current.y - currentRef.current.y) * 0.03;
+    const handleMouseMove = (event: Event) => {
+      const mouse = event as MouseEvent;
+      const rect = section.getBoundingClientRect();
+      target.x = mouse.clientX - rect.left;
+      target.y = mouse.clientY - rect.top;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
 
-      glow.style.transform = `translate(${currentRef.current.x - 225}px, ${currentRef.current.y - 225}px)`;
-
-      rafRef.current = requestAnimationFrame(tick);
+    const handleMouseEnter = () => glow.classList.add("hero-cursor-glow--active");
+    const handleMouseLeave = () => {
+      glow.classList.remove("hero-cursor-glow--active");
+      cancelAnimationFrame(raf);
+      raf = 0;
     };
 
     section.addEventListener("mousemove", handleMouseMove, { passive: true });
     section.addEventListener("mouseenter", handleMouseEnter, { passive: true });
     section.addEventListener("mouseleave", handleMouseLeave, { passive: true });
-    rafRef.current = requestAnimationFrame(tick);
 
     return () => {
       section.removeEventListener("mousemove", handleMouseMove);
       section.removeEventListener("mouseenter", handleMouseEnter);
       section.removeEventListener("mouseleave", handleMouseLeave);
-      cancelAnimationFrame(rafRef.current);
+      handleMouseLeave();
     };
-  }, [setActive]);
+  }, []);
 
-  return (
-    <div
-      ref={glowRef}
-      className="hero-cursor-glow"
-      aria-hidden="true"
-    />
-  );
+  return <div ref={glowRef} className="hero-cursor-glow" aria-hidden="true" />;
 }

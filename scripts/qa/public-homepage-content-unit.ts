@@ -36,6 +36,25 @@ assert(published.primaryCTALink === "/cms-link", "published hero — primaryCTAL
 assert(published.secondaryCTA === "CMS Secondary", "published hero — secondaryCTA overrides fallback");
 assert(published.secondaryCTALink === "/cms-secondary", "published hero — secondaryCTALink overrides fallback");
 
+const primaryMissions = normalizeHeroContent({
+  ...published,
+  status: "published",
+  primaryCTA: "View missions",
+  primaryCTALink: "/projects",
+});
+assert(primaryMissions.primaryCTALink === "/#projects", "published hero — primary View Missions links to selected work");
+assert(primaryMissions.secondaryCTALink === published.secondaryCTALink, "published hero — custom secondary link survives");
+
+const secondaryMissions = normalizeHeroContent({
+  ...published,
+  status: "published",
+  secondaryCTA: "VIEW MISSIONS",
+  secondaryCTALink: "#contact",
+});
+assert(secondaryMissions.secondaryCTALink === "/#projects", "published hero — secondary View Missions links to selected work");
+assert(secondaryMissions.primaryCTALink === published.primaryCTALink, "published hero — custom primary link survives");
+assert(FALLBACK_HERO.secondaryCTALink === "/#projects", "fallback hero links to selected work");
+
 // 2. Draft hero uses fallback
 const draft = normalizeHeroContent({
   headline: "DRAFT HEADLINE",

@@ -168,6 +168,7 @@ export async function POST(req: Request) {
     try {
       revalidatePath("/");
       revalidatePath("/projects");
+      revalidatePath("/sitemap.xml");
       revalidatePath(`/projects/${project.slug}`);
     } catch (revalError) {
       console.error("REVALIDATE_ERROR:", revalError);

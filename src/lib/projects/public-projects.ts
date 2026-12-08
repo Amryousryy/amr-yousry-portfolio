@@ -8,7 +8,7 @@ import {
   featuredProjects as staticFeaturedProjects,
 } from "@/data/projects";
 import { formatCategory } from "@/lib/projects/categories";
-import { getCanonicalProjectSlug } from "@/lib/projects/canonical-slugs";
+import { getCanonicalProjectSlug, LEGACY_PROJECT_REDIRECTS } from "@/lib/projects/canonical-slugs";
 import { toPlainText } from "@/lib/text";
 
 function normalizeStrings(arr: unknown): string[] {
@@ -188,20 +188,19 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   // stale project page even if a redirect was bypassed.
   const canonicalSlug = getCanonicalProjectSlug(slug);
 
-  const dbProject = await tryDb(
+  return tryDb(
     async () => {
-      const doc = await ProjectModel
-        .findOne({ slug: canonicalSlug, status: "published" })
-        .lean();
-
-      if (!doc) return null;
-
-      return toPublicProject(doc as unknown as Record<string, unknown>);
+      const aliases = LEGACY_PROJECT_REDIRECTS
+        .filter(({ canonical }) => canonical === canonicalSlug)
+        .map(({ legacy }) => legacy);
+      const doc = await ProjectModel.findOne({ slug: canonicalSlug }).lean() ??
+        (aliases.length ? await ProjectModel.findOne({ slug: { $in: aliases } }).lean() : null);
+      if (!doc) return getStaticProjectBySlug(canonicalSlug) ?? null;
+      const project = doc as unknown as Record<string, unknown>;
+      return project.status === "published" ? toPublicProject(project) : null;
     },
-    () => null,
+    () => getStaticProjectBySlug(canonicalSlug) ?? null,
   );
-
-  return dbProject ?? getStaticProjectBySlug(canonicalSlug) ?? null;
 }
 
 /**
@@ -234,21 +233,33 @@ export async function getPublicProjectForPreview(id: string): Promise<Project | 
  * two sources can never drift apart regardless of DB availability.
  */
 export async function getPublicProjectSlugs(): Promise<string[]> {
-  const staticSlugs = getStaticAllProjects().map((p) => p.slug);
+  // Keep static routes materialized so a CMS item can be republished via ISR.
+  const publishedSlugs = (await getPublicProjectEntries()).map(({ slug }) => slug);
+  return Array.from(new Set([...publishedSlugs, ...getStaticAllProjects().map(({ slug }) => slug)]));
+}
 
-  const dbSlugs = await tryDb(
+export async function getPublicProjectEntries(): Promise<{ slug: string; lastModified?: Date }[]> {
+  const staticEntries = getStaticAllProjects().map(({ slug }) => ({ slug }));
+  return tryDb(
     async () => {
-      const docs = await ProjectModel
-        .find({ status: "published" })
-        .select("slug")
-        .lean();
-
-      return (docs as Array<Record<string, unknown>>)
-        .map((doc) => getCanonicalProjectSlug(toPlainText(doc.slug)))
-        .filter((slug): slug is string => Boolean(slug));
+      const docs = await ProjectModel.find({}).select("slug status updatedAt").lean();
+      const bySlug = new Map<string, { published: boolean; lastModified?: Date; canonical: boolean }>();
+      for (const doc of docs as unknown as Record<string, unknown>[]) {
+        const rawSlug = toPlainText(doc.slug);
+        if (!rawSlug) continue;
+        const slug = getCanonicalProjectSlug(rawSlug);
+        if (bySlug.get(slug)?.canonical) continue;
+        bySlug.set(slug, {
+          published: doc.status === "published",
+          canonical: slug === rawSlug,
+          lastModified: doc.updatedAt instanceof Date ? doc.updatedAt : undefined,
+        });
+      }
+      const published = [...bySlug].flatMap(([slug, record]) =>
+        record.published ? [{ slug, lastModified: record.lastModified }] : [],
+      );
+      return [...published, ...staticEntries.filter(({ slug }) => !bySlug.has(slug))];
     },
-    () => [] as string[],
+    () => staticEntries,
   );
-
-  return Array.from(new Set([...dbSlugs, ...staticSlugs]));
 }

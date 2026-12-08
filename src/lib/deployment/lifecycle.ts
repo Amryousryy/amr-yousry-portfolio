@@ -242,49 +242,44 @@ export async function verifyCanonicalUrl(slug: string): Promise<CanonicalUrlVeri
  * malformed response) deterministically lands the project in `failed` with a
  * safe diagnostic message.
  */
-export async function startDeployment(
+async function startDeploymentAttempt(
+  write: (record: Record<string, unknown>) => Promise<void>,
+  now: Date,
+  reservation = "",
+): Promise<DeploymentOutcome> {
+  await write(buildDeploymentWrite(null, { state: "pending", attemptId: reservation, requestedAt: now }));
+
+  let next: Partial<DeploymentWriteShape>;
+  try {
+    const trigger = await triggerProductionBuild();
+    next = { state: "deploying", attemptId: trigger.hookJobId };
+  } catch (error) {
+    next = { state: "failed", completedAt: now, error: toSafeDeploymentError(error) };
+  }
+  const record = buildDeploymentWrite(null, { ...next, requestedAt: now });
+  await write(record);
+  return toDeploymentOutcome(record as unknown as Partial<ProjectDeployment>) ?? { state: "failed" };
+}
+
+export function startDeployment(
   projectId: string,
   opts: { now?: () => Date } = {}
 ): Promise<DeploymentOutcome> {
-  const now = opts.now?.() ?? new Date();
+  return startDeploymentAttempt((record) => writeDeployment(projectId, record), opts.now?.() ?? new Date());
+}
 
-  await writeDeployment(
-    projectId,
-    buildDeploymentWrite(null, {
-      state: "pending",
-      deploymentId: "",
-      attemptId: "",
-      requestedAt: now,
-      completedAt: null,
-      error: "",
-    })
-  );
-
-  try {
-    const trigger = await triggerProductionBuild();
-
-    const deploying = buildDeploymentWrite(null, {
-      state: "deploying",
-      deploymentId: "",
-      attemptId: trigger.hookJobId,
-      requestedAt: now,
-      completedAt: null,
-      error: "",
-    });
-    await writeDeployment(projectId, deploying);
-    return toDeploymentOutcome(deploying as unknown as Partial<ProjectDeployment>) ?? { state: "deploying" };
-  } catch (error) {
-    const failed = buildDeploymentWrite(null, {
-      state: "failed",
-      deploymentId: "",
-      attemptId: "",
-      requestedAt: now,
-      completedAt: now,
-      error: toSafeDeploymentError(error),
-    });
-    await writeDeployment(projectId, failed);
-    return toDeploymentOutcome(failed as unknown as Partial<ProjectDeployment>) ?? { state: "failed" };
-  }
+/** A production build materializes every published slug in the same batch. */
+export function startBulkDeployment(projectIds: string[]): Promise<DeploymentOutcome> {
+  const reservation = `bulk:${crypto.randomUUID()}`;
+  return startDeploymentAttempt(async (record) => {
+    const deploymentFilter = record.state === "pending"
+      ? { "deployment.state": { $nin: ["pending", "deploying"] } }
+      : { "deployment.attemptId": reservation };
+    await Project.updateMany(
+      { _id: { $in: projectIds }, status: "published", ...deploymentFilter },
+      { $set: { deployment: record } },
+    );
+  }, new Date(), reservation);
 }
 
 /**
@@ -381,6 +376,10 @@ export async function reconcileDeployment(
   }
 
   if (deployment.state === "pending") {
+    if (attemptId.startsWith("bulk:")) {
+      // The batch owns the hook trigger. Never start one build per status poll.
+      return { deployment: toDeploymentOutcome(deployment) };
+    }
     if (!isVercelHookConfigured()) {
       const failed = buildDeploymentWrite(deployment, {
         state: "failed",

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Analytics from "@/models/Analytics";
-import { ALLOWED_EVENTS, parseUserAgent, extractReferrerDomain } from "@/lib/analytics-types";
+import { ALLOWED_EVENTS, parseUserAgent, extractReferrerDomain, getProjectSlugFromPath } from "@/lib/analytics-types";
 
 const MAX_BODY_BYTES = 8192;
 const MAX_PATH_LENGTH = 200;
@@ -64,10 +64,14 @@ export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
     const text = await req.text();
-    if (text.length > MAX_BODY_BYTES) {
+    if (Buffer.byteLength(text) > MAX_BODY_BYTES) {
       return NextResponse.json({ error: "Payload too large" }, { status: 413 });
     }
-    body = JSON.parse(text);
+    const parsed: unknown = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
@@ -87,7 +91,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   }
 
-  const projectSlug = clampString(body.projectSlug, MAX_STRING_LENGTH);
+  // Explicit client-supplied slug wins; otherwise derive the canonical project
+  // slug from the URL path so `/projects/*` page views are attributed to the
+  // correct project (and legacy inbound paths resolve to the canonical slug).
+  const projectSlug = clampString(body.projectSlug, MAX_STRING_LENGTH)
+    ?? getProjectSlugFromPath(path);
   const category = clampString(body.category, MAX_STRING_LENGTH);
   const label = clampString(body.label, MAX_STRING_LENGTH);
   const visitorHash = clampString(body.visitorHash, 64);
@@ -118,7 +126,6 @@ export async function POST(req: Request) {
       page: path,
       projectId: projectSlug || undefined,
       interactionType,
-      referrer: referrer || undefined,
       referrerDomain,
       category: category || undefined,
       label: label || undefined,

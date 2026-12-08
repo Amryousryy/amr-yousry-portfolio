@@ -1,6 +1,6 @@
 export type ActivityAction = "create" | "update" | "delete" | "login" | "publish";
 
-export type ActivityTargetType = "project" | "settings" | "auth";
+export type ActivityTargetType = "project" | "settings" | "auth" | "homepage";
 
 export type ActivityMetadata = Record<string, unknown>;
 

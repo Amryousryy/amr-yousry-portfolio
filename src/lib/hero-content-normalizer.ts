@@ -13,9 +13,9 @@ export const FALLBACK_HERO: PublicHeroContent = {
   headline: "MAKE IDEAS\nMATTER",
   subheadline: "Creative Direction and High-Impact Video Production for brands that need content built for attention, trust, and conversion.",
   primaryCTA: "Start a Project",
-  primaryCTALink: "/projects",
+  primaryCTALink: "/#contact",
   secondaryCTA: "View Missions",
-  secondaryCTALink: "#contact",
+  secondaryCTALink: "/#projects",
 };
 
 export function normalizeHeroAlias(value: string, type: 'primary' | 'secondary'): string {
@@ -58,8 +58,12 @@ export function normalizeHeroContent(
   const secondaryCTA = toPlainText(hero.secondaryCTA).trim();
   const rawSecondaryCTALink = toPlainText(hero.secondaryCTALink).trim();
 
-  const primaryCTALink = normalizeHeroCtaLink(rawPrimaryCTALink, "/projects", 'primary');
-  const secondaryCTALink = normalizeHeroCtaLink(rawSecondaryCTALink, "#contact", 'secondary');
+  const primaryCTALink = primaryCTA.toLowerCase() === "view missions"
+    ? "/#projects"
+    : normalizeHeroCtaLink(rawPrimaryCTALink, "/projects", 'primary');
+  const secondaryCTALink = secondaryCTA.toLowerCase() === "view missions"
+    ? "/#projects"
+    : normalizeHeroCtaLink(rawSecondaryCTALink, "#contact", 'secondary');
 
   if (!headline || !subheadline || !primaryCTA || !secondaryCTA) {
     return fallback;

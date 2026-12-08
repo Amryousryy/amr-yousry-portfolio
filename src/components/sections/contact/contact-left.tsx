@@ -5,6 +5,7 @@ import CommunicationChannels from "./CommunicationChannels";
 import type { SocialLinkItem } from "@/lib/contact-content-normalizer";
 
 interface ContactLeftProps {
+  headingLevel: 1 | 2;
   content: {
     heading: string;
     subheading: string;
@@ -15,7 +16,8 @@ interface ContactLeftProps {
   socials?: SocialLinkItem[];
 }
 
-export default function ContactLeft({ content, email, whatsappNumber, socials }: ContactLeftProps) {
+export default function ContactLeft({ content, email, whatsappNumber, socials, headingLevel }: ContactLeftProps) {
+  const Heading = headingLevel === 1 ? motion.h1 : motion.h2;
   return (
     <div className="lg:col-span-5">
       <motion.div
@@ -30,7 +32,7 @@ export default function ContactLeft({ content, email, whatsappNumber, socials }:
         </span>
       </motion.div>
 
-      <motion.h2
+      <Heading
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
@@ -42,7 +44,7 @@ export default function ContactLeft({ content, email, whatsappNumber, socials }:
             <span className={i === arr.length - 1 ? "text-accent" : "text-strong"}>{line}</span>
           </span>
         ))}
-      </motion.h2>
+      </Heading>
 
       <motion.p
         initial={{ opacity: 0, y: 20 }}

@@ -8,7 +8,6 @@ export interface WorkspaceMetrics {
   published: number;
   drafts: number;
   featured: number;
-  archived: number;
   lastUpdatedAt: string;
 }
 
@@ -48,9 +47,6 @@ export function useWorkspaceMetrics(): {
   const featured = projects.filter(
     (p: { featured: boolean }) => p.featured === true
   ).length;
-  const archived = projects.filter(
-    (p: { status: string }) => p.status === "archived"
-  ).length;
 
   let lastUpdatedAt = "";
   if (projects.length > 0) {
@@ -72,7 +68,7 @@ export function useWorkspaceMetrics(): {
   }
 
   return {
-    metrics: { total, published, drafts, featured, archived, lastUpdatedAt },
+    metrics: { total, published, drafts, featured, lastUpdatedAt },
     isLoading,
   };
 }

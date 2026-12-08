@@ -34,30 +34,20 @@ export default function HeroSection({ content = DEFAULT_CONTENT }: { content?: H
       <div ref={stageRef} className="hero-scroll-stage">
         <Section className="h-full min-h-0 flex items-center justify-center relative overflow-hidden px-0 py-14 sm:py-20 md:py-28" data-hero-section>
 
-          {/* P1: Focal light — single warm anchor behind headline */}
+          {/* Focal light and layered background gradients */}
           <div className="hero-focal" aria-hidden="true" />
-
-          {/* P2: Layer 1 — Background (large, blurry, very slow) */}
           <div className="hero-layer-bg hero-layer-bg--warm" aria-hidden="true" />
           <div className="hero-layer-bg hero-layer-bg--cool" aria-hidden="true" />
-
-          {/* P2: Layer 2 — Mid (moderate blur, moderate speed) */}
           <div className="hero-layer-mid hero-layer-mid--a" aria-hidden="true" />
           <div className="hero-layer-mid hero-layer-mid--b" aria-hidden="true" />
-
-          {/* P2: Layer 3 — Foreground (smaller, faster, barely visible) */}
           <div className="hero-layer-fg hero-layer-fg--a" aria-hidden="true" />
           <div className="hero-layer-fg hero-layer-fg--b" aria-hidden="true" />
 
           {/* Vignette — warm dark edges, focus center */}
           <div className="hero-vignette absolute inset-0 pointer-events-none z-0" />
 
-          {/* P3: Atmospheric dust — 2 particles, barely perceptible */}
           <div className="hero-dust hero-dust--1" aria-hidden="true" />
           <div className="hero-dust hero-dust--2" aria-hidden="true" />
-
-          {/* P3: Light sweep — reduced to near-invisible */}
-          <div className="hero-sweep" aria-hidden="true" />
 
           <Container className="hero-composition relative z-10 h-full min-h-0 w-full">
             <div className="hero-headline-block mb-4 sm:mb-5 shrink-0">
@@ -89,8 +79,7 @@ export default function HeroSection({ content = DEFAULT_CONTENT }: { content?: H
                 <PixelButton
                   variant="outline"
                   href={content.secondaryCTALink}
-                  className="hero-reveal-cta hero-reveal-cta--delay w-full sm:w-auto px-6 sm:px-10 py-4 text-xs sm:text-sm tracking-widest"
-                  style={{ minHeight: '56px', minWidth: 'min(100%, 180px)' }}
+                  className="hero-reveal-cta hero-reveal-cta--delay min-h-14 w-full px-6 py-4 text-xs tracking-widest sm:w-auto sm:min-w-[180px] sm:px-10 sm:text-sm"
                   onClick={() => event("hero_cta_click", { cta_label: content.secondaryCTA, cta_destination: content.secondaryCTALink })}
                 >
                   {content.secondaryCTA}

@@ -6,6 +6,25 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
+const ADMIN_CALLBACK_ALLOWLIST_RE = /^\/admin(?:[/?#]|$)/;
+const PROTOCOL_RELATIVE_RE = /^\/\//;
+const ABSOLUTE_URL_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
+
+export function sanitizeCallbackUrl(raw: string | null): string {
+  const fallback = "/admin";
+  if (!raw || typeof raw !== "string") return fallback;
+  const trimmed = raw.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    PROTOCOL_RELATIVE_RE.test(trimmed) ||
+    ABSOLUTE_URL_RE.test(trimmed) ||
+    !ADMIN_CALLBACK_ALLOWLIST_RE.test(trimmed)
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,7 +32,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const callbackUrl = sanitizeCallbackUrl(searchParams.get("callbackUrl"));
 
   const clearError = () => { if (error) setError(""); };
 
@@ -50,7 +69,7 @@ function LoginForm() {
     >
       <div className="text-center mb-10">
         <div className="w-12 h-12 bg-accent mx-auto flex items-center justify-center pixel-border mb-4">
-          <span className="text-background font-bold text-2xl">A</span>
+          <span className="text-on-accent font-bold text-2xl">A</span>
         </div>
         <h1 className="text-3xl font-display font-bold uppercase tracking-tighter">Terminal Access</h1>
         <p className="text-foreground/40 pixel-text text-xs mt-2 uppercase">Admin Authentication Required</p>
@@ -62,8 +81,9 @@ function LoginForm() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="pixel-text text-[10px] text-accent block mb-2 uppercase tracking-widest">Email</label>
+          <label htmlFor="admin-email" className="pixel-text text-[10px] text-accent block mb-2 uppercase tracking-widest">Email</label>
           <input
+            id="admin-email"
             type="text"
             value={email}
             onChange={(e) => { setEmail(e.target.value); clearError(); }}
@@ -73,9 +93,10 @@ function LoginForm() {
           />
         </div>
         <div>
-          <label className="pixel-text text-[10px] text-accent block mb-2 uppercase tracking-widest">Passcode</label>
+          <label htmlFor="admin-passcode" className="pixel-text text-[10px] text-accent block mb-2 uppercase tracking-widest">Passcode</label>
           <div className="relative">
             <input
+              id="admin-passcode"
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => { setPassword(e.target.value); clearError(); }}
@@ -98,7 +119,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 bg-accent text-background font-bold uppercase tracking-widest pixel-border hover:bg-white transition-colors flex items-center justify-center gap-4"
+          className="w-full py-4 bg-accent text-on-accent font-bold uppercase tracking-widest pixel-border hover:bg-white hover:text-brand-blue transition-colors flex items-center justify-center gap-4"
         >
           {loading && <Loader2 className="animate-spin" size={18} />}
           <span>{loading ? "AUTHENTICATING..." : "Authenticate"}</span>

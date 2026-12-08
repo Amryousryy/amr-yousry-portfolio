@@ -60,6 +60,7 @@ export default function ContactSettingsPage() {
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to update contact settings");
+      setUnsavedSubmitting(false);
     }
   });
 
@@ -143,7 +144,7 @@ export default function ContactSettingsPage() {
             type="button"
             onClick={handleSubmitClick}
             disabled={mutation.isPending || isSubmitting}
-            className="flex items-center space-x-3 px-8 py-3 bg-accent text-background font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-transform disabled:opacity-50"
+            className="flex items-center space-x-3 px-8 py-3 bg-accent text-on-accent font-bold uppercase tracking-widest text-xs pixel-border hover:scale-105 transition-transform disabled:opacity-50"
           >
             {mutation.isPending || isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
             <span>{mutation.isPending || isSubmitting ? "Saving..." : "Save Contact Settings"}</span>

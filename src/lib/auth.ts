@@ -45,6 +45,8 @@ export const authOptions: NextAuthOptions = {
         const normalizedEmail = credentials.email.trim();
         const inputPassword = credentials.password;
 
+        if (!checkRateLimit(normalizedEmail, ip).allowed) return null;
+
         const adminEmail = (process.env.ADMIN_EMAIL || "").trim();
         const adminPass = (process.env.ADMIN_PASSWORD || "").trim();
 
@@ -71,12 +73,6 @@ export const authOptions: NextAuthOptions = {
             name: "Admin",
             email: adminEmail,
           };
-        }
-
-        const { allowed } = checkRateLimit(normalizedEmail, ip);
-        if (!allowed) {
-          logFailedLogin(normalizedEmail);
-          return null;
         }
 
         recordFailedAttempt(normalizedEmail, ip);

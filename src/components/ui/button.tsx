@@ -12,7 +12,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         className={cn(
           "inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-50",
-          variant === "default" && "bg-accent text-background hover:bg-accent/90",
+          variant === "default" && "bg-accent text-on-accent hover:bg-accent/90",
           variant === "outline" && "border border-primary/20 bg-transparent hover:bg-primary/20",
           variant === "ghost" && "hover:bg-primary/20",
           variant === "destructive" && "bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger-hover)]",

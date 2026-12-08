@@ -37,56 +37,56 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleBold().run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("bold") ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("bold") ? "bg-accent text-on-accent" : ""}`}
       >
         <Bold size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("italic") ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("italic") ? "bg-accent text-on-accent" : ""}`}
       >
         <Italic size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("heading", { level: 1 }) ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("heading", { level: 1 }) ? "bg-accent text-on-accent" : ""}`}
       >
         <Heading1 size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("heading", { level: 2 }) ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("heading", { level: 2 }) ? "bg-accent text-on-accent" : ""}`}
       >
         <Heading2 size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("bulletList") ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("bulletList") ? "bg-accent text-on-accent" : ""}`}
       >
         <List size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("orderedList") ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("orderedList") ? "bg-accent text-on-accent" : ""}`}
       >
         <ListOrdered size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("blockquote") ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("blockquote") ? "bg-accent text-on-accent" : ""}`}
       >
         <Quote size={16} />
       </button>
       <button
         type="button"
         onClick={addLink}
-        className={`p-2 hover:bg-accent hover:text-background transition-colors ${editor.isActive("link") ? "bg-accent text-background" : ""}`}
+        className={`p-2 hover:bg-accent hover:text-on-accent transition-colors ${editor.isActive("link") ? "bg-accent text-on-accent" : ""}`}
       >
         <LinkIcon size={16} />
       </button>
@@ -94,14 +94,14 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       <button
         type="button"
         onClick={() => editor.chain().focus().undo().run()}
-        className="p-2 hover:bg-accent hover:text-background transition-colors"
+        className="p-2 hover:bg-accent hover:text-on-accent transition-colors"
       >
         <Undo size={16} />
       </button>
       <button
         type="button"
         onClick={() => editor.chain().focus().redo().run()}
-        className="p-2 hover:bg-accent hover:text-background transition-colors"
+        className="p-2 hover:bg-accent hover:text-on-accent transition-colors"
       >
         <Redo size={16} />
       </button>
