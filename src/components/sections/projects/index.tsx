@@ -19,15 +19,13 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
       <Container>
         <header className="mission-section-heading">
           <div>
-          <p className="portfolio-kicker">Selected work</p>
           <h2
             id="mission-select-heading"
             className="portfolio-heading"
           >
-            Mission <span className="text-accent">Select</span>
+            Selected <span className="text-accent">Work</span>
           </h2>
           </div>
-          <p>Stories in motion.<br />Ideas brought to life.</p>
         </header>
 
         {projects.length > 0 && (
@@ -42,7 +40,7 @@ export default function ProjectsSection({ projects }: ProjectsSectionProps) {
 
         <div className="mt-7 flex justify-center md:mt-10">
           <PixelButton href="/projects" variant="outline" className="w-full py-4 text-xs tracking-wider sm:w-auto">
-            View All Projects <span aria-hidden="true" className="ml-3">→</span>
+            View All Projects
           </PixelButton>
         </div>
       </Container>

@@ -34,9 +34,7 @@ function ProjectsArchive({ projects, activeFilter }: ProjectsClientProps & { act
   return (
     <div className="project-archive">
       <header className="archive-heading">
-        <p className="portfolio-kicker">The project archive</p>
-        <h1 className="portfolio-heading">Choose your <span className="text-accent">mission.</span></h1>
-        <p>Films, motion and visual identities. Explore the work, then take a closer look at the story behind it.</p>
+        <h1 className="portfolio-heading"><span className="text-accent">Work</span></h1>
       </header>
       <div className="archive-filters" role="group" aria-label="Filter projects by discipline">
         {PROJECT_CATEGORIES.map((category) => (

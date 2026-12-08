@@ -52,6 +52,7 @@ export default function CharacterSelector() {
   const [direction, setDirection] = useState(1);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const isTransitioningRef = useRef(false);
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const total = characters.length;
   const showArrows = total > 1;
@@ -65,31 +66,34 @@ export default function CharacterSelector() {
         preload.src = characters[idx].src;
       });
     }, 2000);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    };
   }, [total]);
 
-  const handleTransition = useCallback((newDirection: 'next' | 'prev') => {
-    if (isTransitioningRef.current) return;
+  const selectCharacter = useCallback((index: number, dir: number) => {
+    if (isTransitioningRef.current || index === currentIndex) return;
     isTransitioningRef.current = true;
     setIsTransitioning(true);
-
-    const dir = newDirection === 'next' ? 1 : -1;
     setDirection(dir);
-    setCurrentIndex((prev) => {
-      return newDirection === 'next' ? (prev + 1) % total : (prev - 1 + total) % total;
-    });
-
-    setTimeout(() => {
+    setCurrentIndex(index);
+    transitionTimerRef.current = setTimeout(() => {
       isTransitioningRef.current = false;
       setIsTransitioning(false);
     }, 250);
-  }, [total]);
+  }, [currentIndex]);
+
+  const handleTransition = (direction: "next" | "prev") => {
+    const dir = direction === "next" ? 1 : -1;
+    selectCharacter((currentIndex + dir + total) % total, dir);
+  };
 
   const variants = shouldReduceMotion ? reducedVariants : slideVariants;
 
   return (
-    <div className="relative w-full h-full flex flex-col overflow-hidden">
-      <div className="relative flex-1 w-full min-h-0 overflow-hidden">
+    <div className="player-selector relative w-full h-full flex flex-col overflow-hidden">
+      <div className="player-selector-viewport relative flex-1 w-full min-h-0 overflow-hidden">
         <AnimatePresence initial={false} custom={direction}>
           <motion.div
             key={currentIndex}
@@ -107,7 +111,6 @@ export default function CharacterSelector() {
                 fill
                 className="object-contain image-pixel"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 40vw, 33vw"
-                priority
                 unoptimized
               />
             </div>
@@ -137,13 +140,17 @@ export default function CharacterSelector() {
         )}
       </div>
 
-      {showArrows && (
-        <div className="shrink-0 flex items-center justify-center pt-2 pb-1.5">
-          <span className="font-pixel text-[10px] text-accent/85 tracking-wider leading-none">
-            CHARACTER {String(currentIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-          </span>
+      <div className="player-character-controls">
+        <p className="player-character-counter" aria-live="polite" aria-atomic="true">Appearance <span>{String(currentIndex + 1).padStart(2, "0")}</span> / {String(total).padStart(2, "0")}</p>
+        <div className="player-appearance-list" role="group" aria-label="Character appearances">
+          {characters.map((character, index) => (
+            <button key={character.src} type="button" aria-label={`Choose appearance ${index + 1}`} aria-pressed={currentIndex === index} disabled={isTransitioning} onClick={() => selectCharacter(index, index > currentIndex ? 1 : -1)}>
+              <Image src={character.src} alt="" width={48} height={60} unoptimized />
+              <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            </button>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }

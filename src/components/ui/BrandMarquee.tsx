@@ -10,7 +10,6 @@ export default function BrandMarquee() {
       <Container>
         <div className="brand-showcase-heading">
           <p className="portfolio-kicker">Trusted by</p>
-          <p>Good company. Great collaborations.</p>
         </div>
         <ul className="brand-showcase-grid">
           {BRAND_LOGOS.map((brand) => {

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { formatCategory } from "@/lib/projects/categories";
 import { getProjectPreviewUrl, getProjectVideo } from "@/lib/projects/project-preview";
 import { ProjectPreviewDialog } from "@/components/projects/ProjectPreviewDialog";
@@ -66,7 +66,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {project.client && <p className="mission-client">{project.client}</p>}
         <h3 id={titleId}>{project.title}</h3>
         {description && <p className="mission-description">{description}</p>}
-        {project.slug && <span className="mission-open">View project <ArrowUpRight size={20} aria-hidden="true" /></span>}
+        {project.slug && <span className="mission-open">View project</span>}
       </div>
     </>
   );

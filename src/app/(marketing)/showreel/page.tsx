@@ -48,7 +48,7 @@ export default function ShowreelPage() {
   return (
     <>
       <ShowreelTracker />
-      <Section className="min-h-screen py-24 md:py-32 bg-background overflow-hidden">
+      <Section className="showreel-page bg-background overflow-hidden">
       <Container>
         <div className="max-w-5xl mx-auto">
           {/* Header */}
@@ -56,7 +56,7 @@ export default function ShowreelPage() {
             <span className="font-pixel text-accent text-[10px] tracking-[0.3em] uppercase block mb-4">
               Showreel
             </span>
-            <h1 className="text-[clamp(2rem,9vw,3.75rem)] md:text-6xl font-pixel uppercase tracking-tighter mb-6 break-words leading-tight text-strong">
+            <h1 className="portfolio-heading mb-6 break-words text-strong">
               {showreelConfig.title}
             </h1>
             {showreelConfig.description && (
@@ -67,7 +67,7 @@ export default function ShowreelPage() {
           </div>
 
           {/* Video Player */}
-          <div className="relative aspect-video bg-media-placeholder border-2 border-line overflow-hidden mb-12">
+          <div className={`showreel-player relative ${isVideo || showreelConfig.thumbnail ? "aspect-video" : "showreel-placeholder"} bg-media-placeholder border-2 border-line overflow-hidden mb-8 md:mb-10`}>
             {isYouTube && (
               <iframe
                 src={showreelConfig.src.replace("watch?v=", "embed/")}
@@ -110,31 +110,13 @@ export default function ShowreelPage() {
             )}
 
             {!isVideo && !showreelConfig.thumbnail && (
-              <div className="relative w-full h-full flex flex-col items-center justify-center gap-6 px-6 bg-gradient-to-b from-media-placeholder via-media-placeholder to-media-placeholder">
-                {/* Game grid background */}
-                <div className="absolute inset-0 game-grid-bg opacity-20 pointer-events-none" />
-                {/* Cinematic corner accents */}
-                <div className="absolute top-6 left-6 w-8 h-8 border-l-2 border-t-2 border-brand-cyan/40 shadow-[0_0_12px_-2px_rgba(34,211,238,0.15)]" />
-                <div className="absolute top-6 right-6 w-8 h-8 border-r-2 border-t-2 border-brand-cyan/40 shadow-[0_0_12px_-2px_rgba(34,211,238,0.15)]" />
-                <div className="absolute bottom-6 left-6 w-8 h-8 border-l-2 border-b-2 border-brand-cyan/40 shadow-[0_0_12px_-2px_rgba(34,211,238,0.15)]" />
-                <div className="absolute bottom-6 right-6 w-8 h-8 border-r-2 border-b-2 border-brand-cyan/40 shadow-[0_0_12px_-2px_rgba(34,211,238,0.15)]" />
-                {/* Scanline overlay */}
-                <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] pointer-events-none" />
-                {/* Content */}
-                <div className="relative z-10 flex flex-col items-center gap-6">
-                  <div className="w-16 h-16 border-2 border-brand-cyan/30 rounded-full flex items-center justify-center">
-                    <div className="w-3 h-3 bg-brand-cyan/60 rounded-full animate-pulse" />
-                  </div>
-                  <p className="font-pixel text-text-dim text-sm text-center max-w-md leading-relaxed">
-                    Showreel is being curated. For selected work, explore the projects archive.
-                  </p>
-                  <Link
-                    href="/projects"
-                    className="font-pixel text-accent text-[10px] tracking-widest uppercase border-2 border-accent px-6 py-3 hover:bg-accent hover:text-on-accent transition-colors"
-                  >
-                    Browse Projects
-                  </Link>
-                </div>
+              <div className="showreel-placeholder-content">
+                <p className="font-modern text-text-dim text-sm text-center max-w-md leading-relaxed">
+                  Showreel is being curated. For selected work, explore the projects archive.
+                </p>
+                <Link href="/projects" className="font-pixel text-accent text-[10px] tracking-widest uppercase border-2 border-accent px-6 py-3 hover:bg-accent hover:text-on-accent transition-colors">
+                  Browse Projects
+                </Link>
               </div>
             )}
           </div>
@@ -151,7 +133,7 @@ export default function ShowreelPage() {
               href="/"
               className="w-full sm:w-auto px-8 py-4 text-xs tracking-widest"
             >
-              ← Back to Home
+              Back to Home
             </PixelButton>
           </div>
         </div>

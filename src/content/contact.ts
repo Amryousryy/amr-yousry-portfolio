@@ -1,21 +1,21 @@
 import { socialLinksArray } from "@/data/social-links";
 
 export const contactContent = {
-  heading: "START\nMISSION.",
-  subheading: "Ready to turn an idea into a memorable digital experience? Complete the mission brief and let's build something worth remembering.",
+  heading: "START\nMISSION",
+  subheading: "Tell me what you’re working on.",
   availability: "Usually responds within 24 hours — WhatsApp is the fastest route.",
   form: {
     labels: {
-      name: "Operative Name",
-      email: "Signal Frequency",
-      service: "Mission Type",
-      message: "Mission Brief",
+      name: "Name",
+      email: "Email",
+      service: "Service",
+      message: "Project details",
       submit: "Start Project",
     },
     placeholders: {
       name: "Your name",
       email: "your@email.com",
-      message: "Describe your vision and objectives...",
+      message: "Project overview, timeline and deliverables",
     },
     services: [
       "Creative Direction",

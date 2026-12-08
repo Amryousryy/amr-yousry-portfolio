@@ -29,6 +29,7 @@ export default function ContactIconImage({
         alt={alt}
         width={inner}
         height={inner}
+        unoptimized
         sizes={`${inner}px`}
         className={`block image-pixel ${imgClassName}`}
         style={{

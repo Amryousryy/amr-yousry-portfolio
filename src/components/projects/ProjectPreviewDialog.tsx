@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowUpRight } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { getPlayableVideoSources } from "@/lib/media/config";
 
@@ -42,7 +42,7 @@ export function ProjectPreviewDialog({ title, source, poster, href, onClose }: P
         {failed ? (
           <div className="project-preview-error">
             <p>This video could not be loaded.</p>
-            <a href={source} target="_blank" rel="noopener noreferrer">Open the video directly <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a href={source} target="_blank" rel="noopener noreferrer">Open the video directly</a>
           </div>
         ) : (
           <video poster={poster} controls autoPlay muted playsInline preload="metadata" onError={() => setFailed(true)}>
@@ -52,7 +52,7 @@ export function ProjectPreviewDialog({ title, source, poster, href, onClose }: P
         )}
         <footer>
           <p>{title}</p>
-          <Link href={href} onClick={onClose}>View project <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link href={href} onClick={onClose}>View project</Link>
         </footer>
       </div>
     </dialog>
