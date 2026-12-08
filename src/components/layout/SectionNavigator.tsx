@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Camera, Clapperboard, UserRound, Send } from "lucide-react";
+import { Camera, Clapperboard, Layers, UserRound, Send } from "lucide-react";
 
 const destinations = [
   { id: "studio", label: "Studio", icon: Camera },
   { id: "projects", label: "Work", icon: Clapperboard },
+  { id: "services", label: "Services", icon: Layers },
   { id: "about", label: "Profile", icon: UserRound },
   { id: "contact", label: "Contact", icon: Send },
 ];
