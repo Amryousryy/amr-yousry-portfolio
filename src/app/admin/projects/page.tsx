@@ -88,7 +88,11 @@ export default function ProjectsPage() {
   const { filters, updateFilters } = useProjectsFilters();
   const { page, limit, search, sort, order, status, featured } = filters;
 
-  const { metrics } = useWorkspaceMetrics();
+  const {
+    metrics,
+    isLoading: metricsLoading,
+    error: metricsError,
+  } = useWorkspaceMetrics();
 
   const filterMode = useMemo(
     () => getFilterMode(status, featured),
@@ -529,13 +533,14 @@ export default function ProjectsPage() {
         <BehanceImportDialog
           onClose={() => setImportOpen(false)}
           onCreated={(id) => {
+            queryClient.invalidateQueries({ queryKey: ["projects"] });
             setImportOpen(false);
             router.push(`/admin/projects/edit/${id}`);
           }}
         />
       )}
 
-      {!projects?.error && (
+      {!projects?.error && !metricsError && (
         <WorkspaceInsights
           total={metrics.total}
           published={metrics.published}
@@ -543,7 +548,24 @@ export default function ProjectsPage() {
           featured={metrics.featured}
           activeFilter={filterMode}
           onFilterChange={handleFilterModeChange}
+          isLoading={metricsLoading}
         />
+      )}
+      {metricsError && !projects?.error && (
+        <div role="alert" className="admin-import-warning">
+          <p>{metricsError}</p>
+          <button
+            type="button"
+            className="admin-button mt-3"
+            onClick={() =>
+              queryClient.invalidateQueries({
+                queryKey: ["projects", "workspace-metrics"],
+              })
+            }
+          >
+            Retry statistics
+          </button>
+        </div>
       )}
 
       <FilterBar
@@ -593,6 +615,7 @@ export default function ProjectsPage() {
           <QuickCreateProject
             onClose={() => setQuickCreateOpen(false)}
             onCreated={(id) => {
+              queryClient.invalidateQueries({ queryKey: ["projects"] });
               setQuickCreateOpen(false);
               router.replace(`/admin/projects/edit/${id}`);
             }}

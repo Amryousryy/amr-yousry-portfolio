@@ -16,6 +16,29 @@ test("responsive workspace, accessible navigation and no page overflow", async (
   await expect(
     page.getByRole("button", { name: "Import from Behance", exact: true }),
   ).toBeVisible();
+  // Compare all counters with independent paginated list totals, including
+  // inventories larger than the first page (CI seeds 27 projects).
+  for (const [index, filter] of [
+    "",
+    "&status=published",
+    "&status=draft",
+    "&featured=true",
+  ].entries()) {
+    const response = await page.request.get(
+      `/api/projects?admin=true&limit=1${filter}`,
+    );
+    expect(response.ok()).toBe(true);
+    const result = await response.json();
+    await expect(
+      page
+        .locator(".admin-insights > button")
+        .nth(index)
+        .locator(":scope > span"),
+    ).toHaveText(String(result.meta.total));
+  }
+  await expect(
+    page.getByLabel("Projects per page", { exact: true }),
+  ).toHaveValue("12");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -84,6 +107,9 @@ test("saved Behance page → draft → edit/reorder → saved preview, without p
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(err.message));
   try {
+    const baseline = await (
+      await request.get("/api/projects?admin=true&limit=1")
+    ).json();
     await page.goto("/admin/projects");
     await page
       .getByRole("button", { name: "Import from Behance", exact: true })
@@ -118,6 +144,15 @@ test("saved Behance page → draft → edit/reorder → saved preview, without p
       .click();
     await page.waitForURL(/\/admin\/projects\/edit\/[a-f0-9]{24}/);
     id = page.url().split("/").pop()!;
+    await expect(
+      page.getByPlaceholder("Project title", { exact: true }),
+    ).toHaveValue("Imported campaign QA");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/admin\/projects$/);
+    await expect(
+      page.locator(".admin-insights > button").first().locator(":scope > span"),
+    ).toHaveText(String(baseline.meta.total + 1));
+    await page.goForward();
     await expect(
       page.getByPlaceholder("Project title", { exact: true }),
     ).toHaveValue("Imported campaign QA");
