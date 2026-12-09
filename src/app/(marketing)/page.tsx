@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import HeroSection from "@/components/sections/hero";
 import BrandMarquee from "@/components/ui/BrandMarquee";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
@@ -7,10 +6,9 @@ import { PixelSectionDivider } from "@/components/ui/PixelSectionDivider";
 import { getFeaturedProjects } from "@/lib/projects/public-projects";
 import { getPublishedAboutContent, getPublishedHeroContent } from "@/lib/public-homepage-content";
 import { getPublishedContactContent } from "@/lib/public-contact-content";
-
-const ProjectsSection = dynamic(() => import("@/components/sections/projects"));
-const AboutSection = dynamic(() => import("@/components/sections/about"));
-const ContactSection = dynamic(() => import("@/components/sections/contact"));
+import ProjectsSection from "@/components/sections/projects";
+import AboutSection from "@/components/sections/about";
+import ContactSection from "@/components/sections/contact";
 
 export const metadata: Metadata = {
   alternates: {
