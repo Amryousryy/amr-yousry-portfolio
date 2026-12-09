@@ -1,28 +1,20 @@
-CONTACT ICON CREDITS
+CONTACT ICON LICENSE NOTICES
 
-Instagram, Behance, Facebook Square, LinkedIn and Envelope Solid:
-Pixel Icon Library by HackerNoon.
-Figma Community: https://www.figma.com/community/file/1278952394341234192
-Source: https://github.com/hackernoon/pixel-icon-library/tree/5fe05c9c81a3eb43448e820b4521307102c248e7
-License: Creative Commons Attribution 4.0 International (CC BY 4.0)
-https://creativecommons.org/licenses/by/4.0/
+WhatsApp, Mail, Instagram, Facebook Solid and LinkedIn:
+Pixelarticons by Gerrit Halfmann, MIT License.
+Source revision: https://github.com/halfmage/pixelarticons/tree/c9ecc2da61afde85dbe539025e3d931c6152ad75
+Source files: whatsapp.svg, mail.svg, instagram.svg, facebook-solid.svg, linkedin.svg
 
-WhatsApp Solid:
-Pixelarticons by Gerrit Halfmann.
-Figma Community: https://www.figma.com/community/file/952542622393317653
-Source: https://github.com/halfmage/pixelarticons/tree/c9ecc2da61afde85dbe539025e3d931c6152ad75
-License: MIT (full text below).
+Behance:
+Simple Icons, CC0 1.0 Universal.
+Source: https://github.com/simple-icons/simple-icons/blob/0f54c2ddbf50ec971b8ae81da3188617a0aead10/icons/behance.svg
+License: https://github.com/simple-icons/simple-icons/blob/0f54c2ddbf50ec971b8ae81da3188617a0aead10/LICENSE.md
+Adaptation: rendered onto a 24x24 pixel grid, thresholded at 50% alpha,
+then encoded as integer-coordinate SVG runs. No decorative frame was added.
 
-Changes made for this website: original 24x24 geometry retained; artwork combined
-into an SVG sprite, rendered in the site's cyan brand color and resized with CSS.
-
-ASSET SOURCES
-whatsapp: https://raw.githubusercontent.com/halfmage/pixelarticons/c9ecc2da61afde85dbe539025e3d931c6152ad75/svg/whatsapp-solid.svg
-email: https://raw.githubusercontent.com/hackernoon/pixel-icon-library/5fe05c9c81a3eb43448e820b4521307102c248e7/icons/SVG/solid/envelope-solid.svg
-ig: https://raw.githubusercontent.com/hackernoon/pixel-icon-library/5fe05c9c81a3eb43448e820b4521307102c248e7/icons/SVG/brands/instagram.svg
-be: https://raw.githubusercontent.com/hackernoon/pixel-icon-library/5fe05c9c81a3eb43448e820b4521307102c248e7/icons/SVG/brands/behance.svg
-fb: https://raw.githubusercontent.com/hackernoon/pixel-icon-library/5fe05c9c81a3eb43448e820b4521307102c248e7/icons/SVG/brands/facebook-square.svg
-in: https://raw.githubusercontent.com/hackernoon/pixel-icon-library/5fe05c9c81a3eb43448e820b4521307102c248e7/icons/SVG/brands/linkedin.svg
+All icons retain their original meaning, inherit the website's brand color,
+and are combined into one SVG sprite. These licenses do not require a visible
+credit in the website interface. MIT copyright and permission notice follows.
 
 MIT License
 

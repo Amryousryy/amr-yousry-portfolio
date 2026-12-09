@@ -13,7 +13,6 @@ export function Footer() {
         </div>
         <div className="portfolio-footer-bottom">
           <p>{footerContent.copyright}</p>
-          <a className="portfolio-icon-credit" href="/icons/contact/credits.txt" target="_blank" rel="noopener noreferrer" aria-label="Icon credits and licenses">Icons by HackerNoon</a>
         </div>
       </Container>
     </footer>

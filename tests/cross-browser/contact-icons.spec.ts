@@ -4,11 +4,14 @@ test("contact icons load, retain brand color and fit responsive cards", async ({
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/contact", { waitUntil: "networkidle" });
-  const sprite = await page.request.get("/icons/contact/pixel-social.svg");
+  const sprite = await page.request.get("/icons/contact/pixel-social-v2.svg");
   expect(sprite.status()).toBe(200);
   const credits = await page.request.get("/icons/contact/credits.txt");
   expect(credits.status()).toBe(200);
-  expect(await credits.text()).toContain("CC BY 4.0");
+  const notices = await credits.text();
+  expect(notices).toContain("MIT License");
+  expect(notices).toContain("CC0 1.0");
+  expect(notices).not.toContain("HackerNoon");
   const glyphs = page.locator("#project-inquiry svg use");
   await expect(glyphs).toHaveCount(6);
   // A loaded outer SVG can still contain a blank external symbol in a browser.
@@ -26,9 +29,15 @@ test("contact icons load, retain brand color and fit responsive cards", async ({
     expect(layout.every(icon => icon.width === 24 || icon.width === 48)).toBe(true);
     expect(new Set(layout.map(icon => icon.color))).toEqual(new Set(["rgb(34, 211, 238)"]));
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    const surfaces = await page.locator(".mission-channel-icon, .mission-social-link").evaluateAll(elements => elements.map(element => {
+      const style = getComputedStyle(element);
+      return { border: style.borderTopWidth, background: style.backgroundColor };
+    }));
+    expect(surfaces.every(surface => surface.border === "0px" && surface.background === "rgba(0, 0, 0, 0)")).toBe(true);
     await testInfo.attach(`contact-${width}px`, { body: await page.screenshot({ fullPage: true, scale: "css" }), contentType: "image/png" });
   }
   expect(await page.locator("#project-inquiry a").evaluateAll(elements => elements.map(element => element.getAttribute("href")))).toEqual(initialLinks);
-  await expect(page.getByRole("link", { name: "Icon credits and licenses" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Icon credits and licenses" })).toHaveCount(0);
+  await expect(page.locator("footer")).not.toContainText("HackerNoon");
   expect(errors).toEqual([]);
 });
