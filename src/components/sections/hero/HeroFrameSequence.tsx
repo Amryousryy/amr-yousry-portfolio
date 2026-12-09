@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 
 import { FramePipeline, type PipelineDirection } from "./framePipeline";
+import { createFrameDecoder } from "./frameDecoder";
 
 const FRAME_DIR = "/hero/frames-v1";
 const FRAME_COUNT = 187;
 // Every WebP uses the same centered 480×816 crop of the original 1920×1080
 // canvas. The shared crop preserves the character's original motion and framing.
-const SOURCE_HEIGHT = 1080;
 const FRAME_WIDTH = 480;
 const FRAME_HEIGHT = 816;
 const BYTES_PER_FRAME = FRAME_WIDTH * FRAME_HEIGHT * 4;
@@ -16,11 +16,12 @@ const DESKTOP_CACHE_BYTES = 48 * 1024 * 1024;
 const MOBILE_CACHE_BYTES = 24 * 1024 * 1024;
 const PREFETCH_RADIUS = 8;
 const MAX_PARALLEL_LOADS = 3;
-// The preview sheet contains every third frame, starting at 0, in row order.
-const PREVIEW_STEP = 3;
-const PREVIEW_COLUMNS = 9;
-const PREVIEW_WIDTH = 120;
-const PREVIEW_HEIGHT = 204;
+// Every third pose at its original resolution. Small 2x2 textures avoid both
+// the old 120px preview upscaling and one enormous mobile GPU allocation.
+const ATLAS_STEP = 3;
+const ATLAS_POSES = 4;
+const ATLAS_COUNT = Math.ceil(Math.ceil(FRAME_COUNT / ATLAS_STEP) / ATLAS_POSES);
+const BYTES_PER_ATLAS = BYTES_PER_FRAME * ATLAS_POSES;
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
@@ -58,6 +59,7 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const decoder = createFrameDecoder();
 
     const isMobile = () => window.innerWidth < 768;
     const byteBudget = () =>
@@ -66,9 +68,8 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
     let playHead = 0;
     let direction: PipelineDirection = 1;
     let lastDrawn = -1;
-    let lastDrawWasPreview = false;
-    let previewImage: HTMLImageElement | null = null;
-    let previewRequested = false;
+    let lastDrawWasAtlas = false;
+    let atlasPipeline: FramePipeline | null = null;
     let raf = 0;
     let trackTop = 0;
     let travel = 1;
@@ -89,15 +90,16 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
      * event call this instead.
      */
     const updateSurface = () => {
-      const boxH = box.clientHeight;
-      if (boxH <= 0) {
+      const surface = canvas.getBoundingClientRect();
+      if (surface.height <= 0) {
         surfaceReady = false;
         return;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      // Rasterize only the cropped area and cap the buffer at native detail.
-      const scale = Math.min((boxH / SOURCE_HEIGHT) * dpr, 1);
+      const dpr = window.devicePixelRatio || 1;
+      // Match the actual CSS surface, which differs between desktop/mobile,
+      // rather than estimating it from the old full-canvas composition.
+      const scale = Math.min((surface.height / FRAME_HEIGHT) * dpr, 1);
       const bw = Math.max(1, Math.round(FRAME_WIDTH * scale));
       const bh = Math.max(1, Math.round(FRAME_HEIGHT * scale));
 
@@ -109,7 +111,8 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
       }
       // Replace the entire previous image, including its transparent pixels.
       ctx.globalCompositeOperation = "copy";
-      ctx.imageSmoothingQuality = "medium";
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       surfaceReady = true;
     };
 
@@ -125,30 +128,39 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
           ? playHead
           : pipeline.nearest(playHead);
 
-      // Keep the pose moving while the network catches up with the scroll.
-      if (!pinned && previewImage && (target === null || Math.abs(target - playHead) > 2)) {
-        const tile = Math.round(playHead / PREVIEW_STEP);
-        const previewFrame = tile * PREVIEW_STEP;
-        if (lastDrawWasPreview && lastDrawn === previewFrame) return;
+      // A nearby full-quality key pose keeps fast scrolling responsive without
+      // changing the character's resolution while individual frames catch up.
+      const tile = Math.round(playHead / ATLAS_STEP);
+      const sheet = Math.floor(tile / ATLAS_POSES);
+      const availableSheet = atlasPipeline?.nearest(sheet) ?? null;
+      const atlas = availableSheet === null ? null : atlasPipeline?.get(availableSheet);
+      const availableTile = availableSheet === null ? tile : Math.min(
+        Math.ceil(FRAME_COUNT / ATLAS_STEP) - 1,
+        Math.max(availableSheet * ATLAS_POSES, Math.min(tile, availableSheet * ATLAS_POSES + ATLAS_POSES - 1)),
+      );
+      const atlasFrame = availableTile * ATLAS_STEP;
+      if (!pinned && atlas && (target === null || Math.abs(atlasFrame - playHead) < Math.abs(target - playHead))) {
+        if (lastDrawWasAtlas && lastDrawn === atlasFrame) return;
+        const slot = availableTile % ATLAS_POSES;
         ctx.drawImage(
-          previewImage,
-          (tile % PREVIEW_COLUMNS) * PREVIEW_WIDTH,
-          Math.floor(tile / PREVIEW_COLUMNS) * PREVIEW_HEIGHT,
-          PREVIEW_WIDTH,
-          PREVIEW_HEIGHT,
+          atlas,
+          (slot % 2) * FRAME_WIDTH,
+          Math.floor(slot / 2) * FRAME_HEIGHT,
+          FRAME_WIDTH,
+          FRAME_HEIGHT,
           0, 0, canvas.width, canvas.height,
         );
-        lastDrawWasPreview = true;
-        lastDrawn = previewFrame;
+        lastDrawWasAtlas = true;
+        lastDrawn = atlasFrame;
         onCanvasPainted();
         return;
       }
 
-      if (target === null || (!lastDrawWasPreview && target === lastDrawn)) return;
+      if (target === null || (!lastDrawWasAtlas && target === lastDrawn)) return;
       const bitmap = pipeline.get(target);
       if (!bitmap) return;
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      lastDrawWasPreview = false;
+      lastDrawWasAtlas = false;
       lastDrawn = target;
       onCanvasPainted();
     };
@@ -173,6 +185,7 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
           playHead = next;
           needsSync = false;
           pipeline.setTarget(playHead, direction);
+          atlasPipeline?.setTarget(Math.floor(Math.round(playHead / ATLAS_STEP) / ATLAS_POSES), direction);
         }
         render();
       });
@@ -185,6 +198,7 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
       prefetchRadius: PREFETCH_RADIUS,
       maxParallel: MAX_PARALLEL_LOADS,
       urlFor: frameUrl,
+      decodeImpl: (blob) => decoder.decode(blob),
       // Scroll and decode completions share one paint per display tick.
       onDecoded: scheduleRender,
     });
@@ -202,25 +216,31 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
       needsSync = true;
       scheduleRender();
     };
-    const loadPreview = () => {
-      if (reducedMotion.matches || previewRequested) return;
-      previewRequested = true;
-      const image = new Image();
-      image.src = `${FRAME_DIR}/preview.webp`;
-      void image.decode().then(() => {
-        if (disposed) return;
-        previewImage = image;
-        scheduleRender();
-      }).catch(() => {
-        // The full-size sequence and poster still render if the preview fails.
-      });
-    };
     const applyMotionPreference = () => {
       pipeline.setFixedFrame(fixedFrameForMotion(reducedMotion.matches));
-      loadPreview();
+      if (reducedMotion.matches) {
+        atlasPipeline?.dispose();
+        atlasPipeline = null;
+        return;
+      }
+      atlasPipeline ??= new FramePipeline({
+        frameCount: ATLAS_COUNT,
+        bytesPerFrame: BYTES_PER_ATLAS,
+        // Three mobile textures total ~18 MiB; no unbounded atlas residency.
+        budgetBytes: () => BYTES_PER_ATLAS * (isMobile() ? 3 : 5),
+        prefetchRadius: 1,
+        maxParallel: 2,
+        // Finish small shared textures instead of repeatedly cancelling them
+        // when a swipe traverses more than one group before the network replies.
+        cancelObsolete: false,
+        urlFor: (index) => `/hero/atlases-v2/${String(index).padStart(3, "0")}.webp`,
+        decodeImpl: (blob) => decoder.decode(blob),
+        onDecoded: scheduleRender,
+      });
+      atlasPipeline.setTarget(Math.floor(Math.round(playHead / ATLAS_STEP) / ATLAS_POSES), direction);
     };
     const onMotionPreferenceChange = () => {
-      if (reducedMotion.matches && (lastDrawn !== 0 || lastDrawWasPreview)) {
+      if (reducedMotion.matches && (lastDrawn !== 0 || lastDrawWasAtlas)) {
         canvasPainted = false;
         lastDrawn = -1;
         box.classList.remove("hero-frames--painted");
@@ -255,6 +275,8 @@ export function HeroFrameSequence({ trackRef, stageRef }: HeroFrameSequenceProps
       reducedMotion.removeEventListener("change", onMotionPreferenceChange);
       resizeObserver.disconnect();
       pipeline.dispose();
+      atlasPipeline?.dispose();
+      decoder.dispose();
       box.classList.remove("hero-frames--painted");
     };
   }, [trackRef, stageRef]);

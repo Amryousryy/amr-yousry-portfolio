@@ -58,11 +58,11 @@ export function Navbar() {
       className={cn(
         "fixed top-0 inset-x-0 w-full z-50 transition-all duration-500",
         scrolled 
-          ? "bg-surface/90 backdrop-blur-md border-b border-line/50 py-3" 
+          ? "bg-surface/95 border-b border-line/50 py-3"
           : "bg-transparent py-6"
       )}
       style={scrolled 
-        ? { WebkitBackdropFilter: 'blur(12px)' }
+        ? undefined
         : { background: 'linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 40%, transparent) 0%, transparent 100%)' }
       }
     >

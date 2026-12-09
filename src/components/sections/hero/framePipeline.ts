@@ -21,6 +21,8 @@ export interface FramePipelineOptions {
   prefetchRadius: number;
   /** Concurrent fetch+decode operations. */
   maxParallel: number;
+  /** Atlas requests cover multiple poses; finish them across fast seeks. */
+  cancelObsolete?: boolean;
   urlFor: (index: number) => string;
   fetchImpl?: (url: string, init: RequestInit) => Promise<FrameResponse>;
   decodeImpl?: (blob: Blob) => Promise<ImageBitmap>;
@@ -178,7 +180,7 @@ export class FramePipeline {
 
     // Keep each slot until it settles, even after aborting the network request.
     for (const [index, load] of this.inflight) {
-      if (!load.decoding && Math.abs(index - target) > radius) {
+      if (this.options.cancelObsolete !== false && !load.decoding && Math.abs(index - target) > radius) {
         load.controller.abort();
       }
     }

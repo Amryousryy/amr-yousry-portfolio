@@ -30,6 +30,7 @@ function createPipeline(options: {
   budgetBytes?: number;
   prefetchRadius?: number;
   maxParallel?: number;
+  cancelObsolete?: boolean;
   fetchImpl?: FramePipelineOptions["fetchImpl"];
   decodeImpl?: FramePipelineOptions["decodeImpl"];
   onDecoded?: FramePipelineOptions["onDecoded"];
@@ -49,6 +50,7 @@ function createPipeline(options: {
     budgetBytes: () => options.budgetBytes ?? 100 * 22,
     prefetchRadius: options.prefetchRadius ?? 10,
     maxParallel: options.maxParallel ?? 6,
+    cancelObsolete: options.cancelObsolete,
     urlFor: (index) => `/hero/f/${index}.png`,
     fetchImpl: options.fetchImpl ?? (async () => okResponse()),
     decodeImpl,
@@ -59,6 +61,32 @@ function createPipeline(options: {
 }
 
 describe("FramePipeline", () => {
+  it("finishes bounded atlas requests across rapid seeks instead of starving rendering", async () => {
+    const aborted: number[] = [];
+    const waiting = new Map<number, (response: FrameResponse) => void>();
+    const { pipeline } = createPipeline({
+      maxParallel: 2,
+      cancelObsolete: false,
+      fetchImpl: (url, init) => new Promise((resolve, reject) => {
+        const index = indexFromUrl(url);
+        waiting.set(index, resolve);
+        init.signal?.addEventListener("abort", () => {
+          aborted.push(index);
+          reject(new DOMException("Aborted", "AbortError"));
+        });
+      }),
+    });
+    pipeline.setTarget(0, 1);
+    pipeline.setTarget(80, 1);
+    expect(aborted).toEqual([]);
+    expect(pipeline.pending).toBe(2);
+    waiting.get(0)!(okResponse());
+    await flush(2);
+    expect(pipeline.has(0)).toBe(true);
+    expect(pipeline.pending).toBeLessThanOrEqual(2);
+    pipeline.dispose();
+  });
+
   it("only requests frames inside the demand window, never the whole sequence", async () => {
     const requested: number[] = [];
     const { pipeline } = createPipeline({

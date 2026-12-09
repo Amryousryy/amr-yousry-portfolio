@@ -73,6 +73,12 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: '/hero/atlases-v2/:atlas',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+      {
         // Update the versioned URL when replacing the frame set.
         source: '/hero/frames-v1/:frame',
         headers: [
