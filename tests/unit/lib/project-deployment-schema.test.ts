@@ -7,7 +7,7 @@ describe("Project deployment metadata schema", () => {
     expect(path).toBeDefined();
   });
 
-  it("accepts every documented deployment state", () => {
+  it("accepts every documented deployment state", async () => {
     const doc = new Project({ slug: "test-deploy-slug", title: "Deploy Test" });
     for (const state of ["not_required", "pending", "deploying", "live", "failed"]) {
       doc.deployment = {
@@ -22,16 +22,14 @@ describe("Project deployment metadata schema", () => {
         completedAt: undefined,
         error: "",
       };
-      expect(() => doc.validateSync()).not.toThrow();
+      await expect(doc.validate()).resolves.toBeUndefined();
     }
   });
 
-  it("rejects an unknown deployment state", () => {
+  it("rejects an unknown deployment state", async () => {
     const doc = new Project({ slug: "test-bad-state", title: "Bad State" });
     doc.deployment = { state: "exploded" as never };
-    const err = doc.validateSync();
-    expect(err).toBeDefined();
-    expect(String(err).toLowerCase()).toContain("deployment");
+    await expect(doc.validate()).rejects.toThrow(/deployment/);
   });
 
   it("defaults state to not_required when deployment sub-document is created empty", () => {

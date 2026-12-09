@@ -61,18 +61,19 @@ export default function WorkspaceInsights({
   ];
 
   return (
-    <div className="grid grid-cols-5 gap-3">
+    <div className="admin-insights">
       {insights.map((insight) => {
         const isActive = activeFilter === insight.filterValue;
         return (
           <button
             key={insight.label}
+            aria-pressed={isActive}
             onClick={() => onFilterChange(insight.filterValue)}
             className={cn(
               "flex flex-col items-center gap-1.5 p-4 border transition-all text-center",
               isActive
                 ? "border-accent bg-accent/10"
-                : "border-primary/10 hover:border-primary/30 hover:bg-primary/5"
+                : "border-primary/10 hover:border-primary/30 hover:bg-primary/5",
             )}
           >
             <div className={cn("flex items-center gap-1.5", insight.color)}>
@@ -84,7 +85,7 @@ export default function WorkspaceInsights({
             <span
               className={cn(
                 "text-2xl font-display font-bold",
-                isActive ? "text-accent" : "text-foreground"
+                isActive ? "text-accent" : "text-foreground",
               )}
             >
               {insight.count}

@@ -1,11 +1,20 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useMemo,
+  useState,
+} from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { ProjectService } from "@/lib/api-client";
 import { DataTable, SortableHeader } from "@/components/admin/DataTable";
-import { useProjectsFilters, STORAGE_KEY_PAGE_SIZE } from "@/hooks/useProjectsFilters";
+import {
+  useProjectsFilters,
+  STORAGE_KEY_PAGE_SIZE,
+} from "@/hooks/useProjectsFilters";
 import { useWorkspaceMetrics } from "@/hooks/useWorkspaceMetrics";
 import WorkspaceHeader from "@/components/admin/WorkspaceHeader";
 import WorkspaceInsights from "@/components/admin/WorkspaceInsights";
@@ -13,19 +22,12 @@ import FilterBar from "@/components/admin/FilterBar";
 import EmptyState from "@/components/admin/EmptyState";
 import StatusIndicator from "@/components/admin/StatusIndicator";
 import QuickCreateProject from "@/components/admin/QuickCreateProject";
+import BehanceImportDialog from "@/components/admin/BehanceImportDialog";
 import { DeploymentStatusCell } from "@/components/admin/DeploymentStatusBadge";
 import { getCanonicalProjectPath } from "@/lib/projects/canonical-slugs";
 import { isDeploymentBlockingLive } from "@/lib/projects/deployment-status";
 import type { ProjectDeployment } from "@/types/project";
-import {
-  Edit2,
-  Trash2,
-  EyeOff,
-  Send,
-  Globe,
-  Plus,
-  Star,
-} from "lucide-react";
+import { Edit2, Trash2, EyeOff, Send, Globe, Plus, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -57,10 +59,14 @@ function getFilterMode(status: string, featured: string): FilterMode {
 
 function getFilterModeLabel(mode: FilterMode): string {
   switch (mode) {
-    case "published": return "Published";
-    case "draft": return "Draft";
-    case "featured": return "Featured";
-    default: return "";
+    case "published":
+      return "Published";
+    case "draft":
+      return "Draft";
+    case "featured":
+      return "Featured";
+    default:
+      return "";
   }
 }
 
@@ -78,18 +84,36 @@ export default function ProjectsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [quickCreateOpen, setQuickCreateOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const { filters, updateFilters } = useProjectsFilters();
   const { page, limit, search, sort, order, status, featured } = filters;
 
   const { metrics } = useWorkspaceMetrics();
 
-  const filterMode = useMemo(() => getFilterMode(status, featured), [status, featured]);
+  const filterMode = useMemo(
+    () => getFilterMode(status, featured),
+    [status, featured],
+  );
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [localSearch, setLocalSearch] = React.useState(search);
 
-  const { data: projects, isLoading, isFetching } = useQuery({
-    queryKey: ["projects", "admin", page, limit, search, sort, order, status, featured],
+  const {
+    data: projects,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: [
+      "projects",
+      "admin",
+      page,
+      limit,
+      search,
+      sort,
+      order,
+      status,
+      featured,
+    ],
     queryFn: () =>
       ProjectService.getAll(true, {
         page,
@@ -120,7 +144,17 @@ export default function ProjectsPage() {
   useEffect(() => {
     if (nextPage) {
       queryClient.prefetchQuery({
-        queryKey: ["projects", "admin", nextPage, limit, search, sort, order, status, featured],
+        queryKey: [
+          "projects",
+          "admin",
+          nextPage,
+          limit,
+          search,
+          sort,
+          order,
+          status,
+          featured,
+        ],
         queryFn: () =>
           ProjectService.getAll(true, {
             page: nextPage,
@@ -138,7 +172,17 @@ export default function ProjectsPage() {
   useEffect(() => {
     if (prevPage) {
       queryClient.prefetchQuery({
-        queryKey: ["projects", "admin", prevPage, limit, search, sort, order, status, featured],
+        queryKey: [
+          "projects",
+          "admin",
+          prevPage,
+          limit,
+          search,
+          sort,
+          order,
+          status,
+          featured,
+        ],
         queryFn: () =>
           ProjectService.getAll(true, {
             page: prevPage,
@@ -197,14 +241,14 @@ export default function ProjectsPage() {
         updateFilters({ search: value, page: 1 });
       }, 300);
     },
-    [updateFilters]
+    [updateFilters],
   );
 
   const handlePageChange = useCallback(
     (newPage: number) => {
       updateFilters({ page: newPage });
     },
-    [updateFilters]
+    [updateFilters],
   );
 
   const handlePageSizeChange = useCallback(
@@ -214,14 +258,17 @@ export default function ProjectsPage() {
         localStorage.setItem(STORAGE_KEY_PAGE_SIZE, String(newSize));
       } catch {}
     },
-    [updateFilters]
+    [updateFilters],
   );
 
-  const handleDelete = useCallback((id: string, title: string) => {
-    if (window.confirm(`Delete "${title}"?`)) {
-      deleteMutation.mutate(id);
-    }
-  }, [deleteMutation]);
+  const handleDelete = useCallback(
+    (id: string, title: string) => {
+      if (window.confirm(`Delete "${title}"?`)) {
+        deleteMutation.mutate(id);
+      }
+    },
+    [deleteMutation],
+  );
 
   const handleFilterModeChange = useCallback(
     (mode: string) => {
@@ -233,7 +280,7 @@ export default function ProjectsPage() {
         updateFilters({ status: mode, featured: "", page: 1 });
       }
     },
-    [updateFilters]
+    [updateFilters],
   );
 
   const handleSortChange = useCallback(
@@ -244,7 +291,7 @@ export default function ProjectsPage() {
         page: 1,
       });
     },
-    [updateFilters]
+    [updateFilters],
   );
 
   const handleClearSearch = useCallback(() => {
@@ -281,12 +328,18 @@ export default function ProjectsPage() {
     },
     {
       accessorKey: "title",
-      header: ({ column }) => <SortableHeader column={column}>Project</SortableHeader>,
+      header: ({ column }) => (
+        <SortableHeader column={column}>Project</SortableHeader>
+      ),
       cell: ({ row }) => (
         <div className="min-w-0 max-w-[280px]">
-          <p className="font-medium truncate" title={row.original.title || "Untitled"}>
+          <Link
+            href={`/admin/projects/edit/${row.original._id}`}
+            className="block font-medium truncate hover:text-accent"
+            title={row.original.title || "Untitled"}
+          >
             {row.original.title || "Untitled"}
-          </p>
+          </Link>
           <p className="text-xs text-foreground/35 truncate mt-0.5">
             {row.original.slug}
             {row.original.category && (
@@ -303,7 +356,10 @@ export default function ProjectsPage() {
       header: "Status",
       size: 140,
       cell: ({ row }) => (
-        <StatusIndicator status={row.original.status} featured={row.original.featured} />
+        <StatusIndicator
+          status={row.original.status}
+          featured={row.original.featured}
+        />
       ),
     },
     {
@@ -312,7 +368,10 @@ export default function ProjectsPage() {
       size: 90,
       cell: ({ row }) =>
         row.original.featured ? (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400/90 whitespace-nowrap" title="Visible on the homepage">
+          <span
+            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400/90 whitespace-nowrap"
+            title="Visible on the homepage"
+          >
             <Star size={12} className="fill-amber-400/90 text-amber-400/90" />
             On Home
           </span>
@@ -333,7 +392,9 @@ export default function ProjectsPage() {
     },
     {
       accessorKey: "updatedAt",
-      header: ({ column }) => <SortableHeader column={column}>Updated</SortableHeader>,
+      header: ({ column }) => (
+        <SortableHeader column={column}>Updated</SortableHeader>
+      ),
       size: 130,
       cell: ({ row }) => (
         <span className="text-xs text-foreground/45 tabular-nums whitespace-nowrap">
@@ -347,8 +408,12 @@ export default function ProjectsPage() {
       cell: ({ row }) => {
         const project = row.original;
         const isPublished = project.status === "published";
-        const isMutating = publishMutation.isPending || unpublishMutation.isPending || deleteMutation.isPending;
-        const viewLiveBlocked = isPublished && isDeploymentBlockingLive(project.deployment?.state);
+        const isMutating =
+          publishMutation.isPending ||
+          unpublishMutation.isPending ||
+          deleteMutation.isPending;
+        const viewLiveBlocked =
+          isPublished && isDeploymentBlockingLive(project.deployment?.state);
 
         return (
           <div className="flex items-center gap-0.5">
@@ -369,7 +434,11 @@ export default function ProjectsPage() {
             ) : (
               <button
                 onClick={() => {
-                  if (window.confirm(`Publish "${project.title}"? It will be visible on the live site.`)) {
+                  if (
+                    window.confirm(
+                      `Publish "${project.title}"? It will be visible on the live site.`,
+                    )
+                  ) {
                     publishMutation.mutate(project._id);
                   }
                 }}
@@ -433,9 +502,11 @@ export default function ProjectsPage() {
 
   const hasActiveSearch = search.length > 0;
   const hasActiveFilter = status !== "" || featured !== "";
-  const showEmptyState = !isLoading && projectsData.length === 0;
+  const showEmptyState =
+    !isLoading && !projects?.error && projectsData.length === 0;
 
-  let emptyStateType: "no-projects" | "no-results" | "no-filtered-results" | null = null;
+  let emptyStateType:
+    "no-projects" | "no-results" | "no-filtered-results" | null = null;
   if (showEmptyState) {
     if (metrics.total === 0 && !hasActiveSearch && !hasActiveFilter) {
       emptyStateType = "no-projects";
@@ -450,16 +521,30 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-6">
-      <WorkspaceHeader lastUpdatedAt={metrics.lastUpdatedAt} />
-
-      <WorkspaceInsights
-        total={metrics.total}
-        published={metrics.published}
-        drafts={metrics.drafts}
-        featured={metrics.featured}
-        activeFilter={filterMode}
-        onFilterChange={handleFilterModeChange}
+      <WorkspaceHeader
+        lastUpdatedAt={metrics.lastUpdatedAt}
+        onImport={() => setImportOpen(true)}
       />
+      {importOpen && (
+        <BehanceImportDialog
+          onClose={() => setImportOpen(false)}
+          onCreated={(id) => {
+            setImportOpen(false);
+            router.push(`/admin/projects/edit/${id}`);
+          }}
+        />
+      )}
+
+      {!projects?.error && (
+        <WorkspaceInsights
+          total={metrics.total}
+          published={metrics.published}
+          drafts={metrics.drafts}
+          featured={metrics.featured}
+          activeFilter={filterMode}
+          onFilterChange={handleFilterModeChange}
+        />
+      )}
 
       <FilterBar
         activeStatus={filterMode}
@@ -486,7 +571,12 @@ export default function ProjectsPage() {
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
             </svg>
           </div>
           <button
@@ -518,7 +608,22 @@ export default function ProjectsPage() {
           />
         )}
 
-        {!emptyStateType && (
+        {projects?.error && (
+          <div role="alert" className="admin-import-warning">
+            <p>{projects.error}</p>
+            <button
+              type="button"
+              className="admin-button mt-3"
+              onClick={() =>
+                queryClient.invalidateQueries({ queryKey: ["projects"] })
+              }
+            >
+              Retry loading projects
+            </button>
+          </div>
+        )}
+
+        {!emptyStateType && !projects?.error && (
           <DataTable
             columns={columns}
             data={projectsData as ProjectRow[]}

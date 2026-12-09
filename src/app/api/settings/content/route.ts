@@ -225,7 +225,7 @@ export async function PUT(req: Request) {
           updatedAt: new Date()
         } 
       }, 
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
     
     revalidatePath("/");

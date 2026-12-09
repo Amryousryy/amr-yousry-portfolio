@@ -10,7 +10,15 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VALID_PAGE_SIZES } from "@/hooks/useProjectsFilters";
 
@@ -54,7 +62,7 @@ function PaginationFooter({
   const hasNext = currentPage < totalPages;
 
   return (
-    <div className="flex items-center justify-between gap-4 flex-wrap">
+    <div className="admin-pagination flex items-center justify-between gap-4 flex-wrap">
       <div className="flex items-center gap-3">
         <span className="text-xs text-foreground/40">
           {totalItems > 0
@@ -180,7 +188,12 @@ export function DataTable<TData, TValue>({
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
           )}
@@ -196,7 +209,7 @@ export function DataTable<TData, TValue>({
 
       <div className="border border-primary/10 overflow-hidden bg-background">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="admin-project-table w-full" role="table">
             <thead className="bg-primary/[0.08] border-b border-primary/10">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
@@ -207,7 +220,10 @@ export function DataTable<TData, TValue>({
                     >
                       {header.isPlaceholder
                         ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </th>
                   ))}
                 </tr>
@@ -231,15 +247,26 @@ export function DataTable<TData, TValue>({
                     className="hover:bg-primary/[0.06] active:bg-primary/[0.1] transition-colors duration-[var(--duration-normal)] group"
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-3 text-sm">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      <td
+                        key={cell.id}
+                        data-column={cell.column.id}
+                        className="px-4 py-3 text-sm"
+                        role="cell"
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
                       </td>
                     ))}
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={columns.length} className="px-4 py-12 text-center text-foreground/40 text-sm">
+                  <td
+                    colSpan={columns.length}
+                    className="px-4 py-12 text-center text-foreground/40 text-sm"
+                  >
                     No results found
                   </td>
                 </tr>

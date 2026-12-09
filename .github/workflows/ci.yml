@@ -50,6 +50,9 @@ jobs:
       - name: TypeScript type check
         run: npx tsc --noEmit
 
+      - name: Dependency security audit (blocking)
+        run: npm audit --audit-level=high
+
       - name: Build (blocking)
         run: npm run build
 
@@ -202,10 +205,19 @@ jobs:
       - name: Run E2E tests (blocking)
         run: npx playwright test
 
+      - name: Admin and Behance import regressions (blocking)
+        run: npx playwright test --config playwright.admin.config.ts --project chromium-desktop --project chromium-mobile
+        env:
+          BASE_URL: http://localhost:3000
+          ADMIN_QA_ISOLATED_DB: "1"
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7.0.1
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            .qa/admin-test-artifacts/
+            .qa/admin-test-results.json
           retention-days: 7

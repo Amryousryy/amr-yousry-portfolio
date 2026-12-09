@@ -14,14 +14,15 @@ export const stringSchema = z.string().trim().min(1, "Content is required");
 
 export function toEnglishOnly<T extends Record<string, unknown>>(
   data: T,
-  fields: (keyof T)[]
+  fields: (keyof T)[],
 ): T {
   const result = { ...data };
   for (const field of fields) {
     const value = result[field];
     if (value && typeof value === "object" && "en" in (value as object)) {
       const bilingualValue = value as { en?: string };
-      (result as Record<string, unknown>)[field as string] = bilingualValue.en || "";
+      (result as Record<string, unknown>)[field as string] =
+        bilingualValue.en || "";
     }
   }
   return result;
@@ -33,7 +34,13 @@ export function toEnglishOnly<T extends Record<string, unknown>>(
 
 export const mediaItemSchema = z.object({
   type: z.enum(["image", "video"]),
-  url: z.string().url("Media URL must be a valid URL"),
+  url: z
+    .string()
+    .url("Media URL must be a valid URL")
+    .refine(
+      (value) => /^https?:\/\//i.test(value),
+      "Media URL must use http or https",
+    ),
 });
 
 export const mediaArraySchema = z.array(mediaItemSchema).default([]);
@@ -54,8 +61,11 @@ export const seoSchema = z.object({
 
 export const optionalStringSchema = z.string().optional().default("");
 
-export const safeUrlSchema = z.string().optional().default("").refine(
-  (val) => {
+export const safeUrlSchema = z
+  .string()
+  .optional()
+  .default("")
+  .refine((val) => {
     if (!val) return true;
     if (/^javascript:/i.test(val) || /^data:/i.test(val)) return false;
     try {
@@ -64,20 +74,19 @@ export const safeUrlSchema = z.string().optional().default("").refine(
     } catch {
       return false;
     }
-  },
-  "Must be a valid http or https URL"
-);
+  }, "Must be a valid http or https URL");
 
-export const optionalEmailSchema = z.string().optional().default("").refine(
-  (val) => {
+export const optionalEmailSchema = z
+  .string()
+  .optional()
+  .default("")
+  .refine((val) => {
     if (!val) return true;
     const trimmed = val.trim();
     if (trimmed.length > 254) return false;
     if (/^javascript:/i.test(trimmed) || /^data:/i.test(trimmed)) return false;
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
-  },
-  "Invalid email format"
-);
+  }, "Invalid email format");
 
 // ============================================================================
 // SLUG UTILITIES

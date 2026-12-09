@@ -222,4 +222,24 @@ describe("Database Persistence", () => {
     const read = await req("GET", `/api/projects/${id}?admin=true`);
     expect(read.status).toBe(404);
   });
+
+  for (const settings of [
+    { path: "/api/settings/hero", field: "headline", value: "Security migration QA" },
+    { path: "/api/settings/content", field: "contactHeading", value: "Settings migration QA" },
+  ]) {
+    it(`returns and persists the updated ${settings.field} with Mongoose 9`, async () => {
+      const original = await req("GET", `${settings.path}?admin=true`);
+      expect(original.status).toBe(200);
+      try {
+        const updated = await req("PUT", settings.path, { [settings.field]: settings.value, status: "draft" });
+        expect(updated.status).toBe(200);
+        expect(updated.json.data[settings.field]).toBe(settings.value);
+        const reloaded = await req("GET", `${settings.path}?admin=true`);
+        expect(reloaded.json.data[settings.field]).toBe(settings.value);
+      } finally {
+        const restored = await req("PUT", settings.path, original.json.data);
+        expect(restored.status).toBe(200);
+      }
+    });
+  }
 });

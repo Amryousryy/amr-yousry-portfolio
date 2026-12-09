@@ -27,8 +27,6 @@ const SORT_OPTIONS: { label: string; sort: string; order: string }[] = [
   { label: "Last Updated", sort: "updatedAt", order: "desc" },
 ];
 
-const VIEW_MODES = ["Comfortable", "Compact", "Dense"] as const;
-
 export default function FilterBar({
   activeStatus,
   activeSort,
@@ -37,7 +35,7 @@ export default function FilterBar({
   onSortChange,
 }: FilterBarProps) {
   return (
-    <div className="space-y-3">
+    <div className="admin-filters space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-[9px] text-foreground/30 uppercase tracking-[0.2em] mr-1">
           Status
@@ -50,7 +48,7 @@ export default function FilterBar({
               "px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider border transition-all",
               activeStatus === filter.value
                 ? "border-accent bg-accent/10 text-accent"
-                : "border-primary/10 text-foreground/40 hover:border-primary/30 hover:text-foreground/60"
+                : "border-primary/10 text-foreground/40 hover:border-primary/30 hover:text-foreground/60",
             )}
           >
             {filter.label}
@@ -65,6 +63,7 @@ export default function FilterBar({
               Sort
             </span>
             <select
+              aria-label="Sort projects"
               value={`${activeSort}:${activeOrder}`}
               onChange={(e) => {
                 const [sort, order] = e.target.value.split(":");
@@ -82,27 +81,6 @@ export default function FilterBar({
               ))}
             </select>
           </div>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <span className="text-[9px] text-foreground/30 uppercase tracking-[0.2em] mr-1">
-            View
-          </span>
-          {VIEW_MODES.map((mode, index) => (
-            <button
-              key={mode}
-              disabled
-              className={cn(
-                "px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider border transition-all cursor-not-allowed",
-                index === 0
-                  ? "border-primary/20 text-foreground/30"
-                  : "border-primary/10 text-foreground/15"
-              )}
-              title="Coming soon"
-            >
-              {mode}
-            </button>
-          ))}
         </div>
       </div>
     </div>

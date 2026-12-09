@@ -5,7 +5,11 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getProjectVideo } from "@/lib/projects/project-preview";
-import { getMediaKind, getEmbeddableVideoUrl, getMediaProvider } from "@/lib/media/config";
+import {
+  getMediaKind,
+  getEmbeddableVideoUrl,
+  getMediaProvider,
+} from "@/lib/media/config";
 import { formatCategory } from "@/lib/projects/categories";
 import { CaseStudyClient } from "@/app/(marketing)/projects/[slug]/CaseStudyClient";
 import type { RelatedProjectItem } from "@/lib/projects/case-study";
@@ -52,7 +56,9 @@ export function ProjectCaseStudy({
       {/* HERO — metadata first, media below */}
       <Container>
         <div className="case-study-intro pb-8 sm:pb-10 md:pb-14">
-          <Link href="/projects" className="case-study-breadcrumb"><ArrowLeft size={15} aria-hidden="true" /> All projects</Link>
+          <Link href="/projects" className="case-study-breadcrumb">
+            <ArrowLeft size={15} aria-hidden="true" /> All projects
+          </Link>
           <span className="font-pixel text-brand-cyan text-[10px] sm:text-sm tracking-widest uppercase mb-4 block">
             {formatCategory(project.category)}
           </span>
@@ -69,8 +75,18 @@ export function ProjectCaseStudy({
             {project.summary || heroStatement}
           </p>
           <dl className="case-study-facts">
-            {project.client && <div><dt>Client</dt><dd>{project.client}</dd></div>}
-            {project.services.length > 0 && <div><dt>Creative role</dt><dd>{project.services.slice(0, 3).join(" · ")}</dd></div>}
+            {project.client && (
+              <div>
+                <dt>Client</dt>
+                <dd>{project.client}</dd>
+              </div>
+            )}
+            {project.services.length > 0 && (
+              <div>
+                <dt>Creative role</dt>
+                <dd>{project.services.slice(0, 3).join(" · ")}</dd>
+              </div>
+            )}
           </dl>
         </div>
       </Container>
@@ -88,7 +104,8 @@ export function ProjectCaseStudy({
                     No banner media set
                   </span>
                   <span className="font-modern text-xs text-foreground/40">
-                    This preview will update once a banner image or video is added.
+                    This preview will update once a banner image or video is
+                    added.
                   </span>
                 </div>
               );
@@ -123,7 +140,14 @@ export function ProjectCaseStudy({
           if (kind === "video") {
             return (
               <div className="absolute inset-0">
-                <video src={hv} poster={project.bannerImage || undefined} controls playsInline preload="none" className="w-full h-full object-contain" />
+                <video
+                  src={hv}
+                  poster={project.bannerImage || undefined}
+                  controls
+                  playsInline
+                  preload="none"
+                  className="w-full h-full object-contain"
+                />
               </div>
             );
           }
@@ -135,7 +159,10 @@ export function ProjectCaseStudy({
                 rel="noopener noreferrer"
                 className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-accent/5 hover:bg-accent/10 transition-colors group"
               >
-                <ExternalLink size={32} className="text-accent/60 group-hover:text-accent" />
+                <ExternalLink
+                  size={32}
+                  className="text-accent/60 group-hover:text-accent"
+                />
                 <span className="font-bold text-xs uppercase tracking-widest text-accent">
                   Open {provider || "external video"}
                 </span>
@@ -155,13 +182,16 @@ export function ProjectCaseStudy({
             <div className="absolute inset-0 bg-primary/10" />
           );
         })()}
-        {!hv && <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent pointer-events-none" />}
+        {!hv && (
+          <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent pointer-events-none" />
+        )}
       </div>
 
       <Container>
         <CaseStudyClient
           trackView={trackView}
           project={{
+            sections: project.sections,
             problem: project.problem,
             solution: project.solution,
             execution: project.execution,

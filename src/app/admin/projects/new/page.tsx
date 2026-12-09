@@ -36,9 +36,11 @@ export default function NewProjectPage() {
     },
     onError: (error: Error) => {
       saveTimeoutConfig.onError();
-      saveEventsRef.current?.markFailed(error.message || "Failed to save project");
+      saveEventsRef.current?.markFailed(
+        error.message || "Failed to save project",
+      );
       toast.error(error.message || "Failed to save project");
-    }
+    },
   });
 
   useEffect(() => {
@@ -49,17 +51,27 @@ export default function NewProjectPage() {
     <div className="space-y-12">
       <header className="flex justify-between items-center mb-12">
         <div>
-          <Link href="/admin" className="flex items-center space-x-2 text-accent group mb-4">
-            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-            <span className="pixel-text text-[10px] uppercase">Back to Dashboard</span>
+          <Link
+            href="/admin"
+            className="flex items-center space-x-2 text-accent group mb-4"
+          >
+            <ArrowLeft
+              size={16}
+              className="group-hover:-translate-x-1 transition-transform"
+            />
+            <span className="pixel-text text-[10px] uppercase">
+              Back to Dashboard
+            </span>
           </Link>
-          <h1 className="text-4xl font-display font-bold uppercase tracking-tighter">New Masterpiece</h1>
+          <h1 className="text-4xl font-display font-bold uppercase tracking-tighter">
+            New project
+          </h1>
         </div>
       </header>
 
-      <ProjectEditor 
-        onSave={(data) => mutation.mutate(data as NewProject)} 
-        isSaving={mutation.isPending} 
+      <ProjectEditor
+        onSave={(data) => mutation.mutate(data as NewProject)}
+        isSaving={mutation.isPending}
         registerSaveEvents={(handlers) => {
           saveEventsRef.current = handlers;
         }}
