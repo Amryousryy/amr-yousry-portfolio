@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+
+test("contact icons load, retain brand color and fit responsive cards", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/contact", { waitUntil: "networkidle" });
+  const sprite = await page.request.get("/icons/contact/pixel-social.svg");
+  expect(sprite.status()).toBe(200);
+  const credits = await page.request.get("/icons/contact/credits.txt");
+  expect(credits.status()).toBe(200);
+  expect(await credits.text()).toContain("CC BY 4.0");
+  const glyphs = page.locator("#project-inquiry svg use");
+  await expect(glyphs).toHaveCount(6);
+  // A loaded outer SVG can still contain a blank external symbol in a browser.
+  // Check the painted glyph geometry after its shared resource resolves.
+  await expect.poll(() => glyphs.evaluateAll(elements => elements.every(element => (element as SVGGraphicsElement).getBBox().width > 0))).toBe(true);
+  const initialLinks = await page.locator("#project-inquiry a").evaluateAll(elements => elements.map(element => element.getAttribute("href")));
+  for (const width of testInfo.project.name.endsWith("mobile") ? [320, 390] : [768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.locator("#project-inquiry svg").evaluateAll(elements => elements.map(element => {
+      const icon = element.getBoundingClientRect();
+      const card = element.closest("a")!.getBoundingClientRect();
+      return { width: icon.width, color: getComputedStyle(element).color, fits: icon.left >= card.left && icon.right <= card.right && icon.top >= card.top && icon.bottom <= card.bottom };
+    }));
+    expect(layout.every(icon => icon.fits)).toBe(true);
+    expect(layout.every(icon => icon.width === 24 || icon.width === 48)).toBe(true);
+    expect(new Set(layout.map(icon => icon.color))).toEqual(new Set(["rgb(34, 211, 238)"]));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    await testInfo.attach(`contact-${width}px`, { body: await page.screenshot({ fullPage: true, scale: "css" }), contentType: "image/png" });
+  }
+  expect(await page.locator("#project-inquiry a").evaluateAll(elements => elements.map(element => element.getAttribute("href")))).toEqual(initialLinks);
+  await expect(page.getByRole("link", { name: "Icon credits and licenses" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
