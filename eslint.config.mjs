@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Local QA/dev artifacts (mirrors .gitignore qa-* patterns):
+    ".qa/**",
     "qa-screenshots/**",
     "qa-verify-latest/**",
     "qa-admin-screenshots/**",

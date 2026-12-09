@@ -163,7 +163,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const project = await Project.findByIdAndUpdate(
       id, 
       { ...safeUpdate, ...statusMetadata }, 
-      { new: true, lean: true }
+      { returnDocument: "after", lean: true }
     );
     
     if (!project) {

@@ -340,7 +340,7 @@ describe("reconcileDeployment", () => {
     expect(result.deployment?.completedAt).toBe(NOW.toISOString());
     const liveIndex = mockUpdateOne.mock.calls.findIndex((_call, i) => updateOneDeploymentWrite(i).$set.deployment.state === "live");
     expect(liveIndex).toBeGreaterThanOrEqual(0);
-    const filter = mockUpdateOne.mock.calls[liveIndex][0] as Record<string, unknown>;
+    const filter = mockUpdateOne.mock.calls[liveIndex][0] as unknown as Record<string, unknown>;
     expect(filter).toMatchObject({ _id: PROJECT_ID, "deployment.attemptId": "job_attempt_1" });
   });
 
@@ -395,7 +395,7 @@ describe("reconcileDeployment", () => {
     expect(result.deployment?.state).toBe("deploying");
     const liveIndex = mockUpdateOne.mock.calls.findIndex((_call, i) => updateOneDeploymentWrite(i).$set.deployment.state === "live");
     expect(liveIndex).toBeGreaterThanOrEqual(0);
-    expect((mockUpdateOne.mock.calls[liveIndex][0] as { _id: string; "deployment.attemptId": string })["deployment.attemptId"]).toBe("job_attempt_1");
+    expect((mockUpdateOne.mock.calls[liveIndex][0] as unknown as { _id: string; "deployment.attemptId": string })["deployment.attemptId"]).toBe("job_attempt_1");
   });
 
   it("stays deploying when the build is not yet correlated to a Vercel deployment", async () => {
