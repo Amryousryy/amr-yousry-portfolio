@@ -52,29 +52,34 @@ export default function ProjectFormActions({
   onRetryDeployment,
   canViewLive = true,
 }: ProjectFormActionsProps) {
-  const saveStateIcon = saveState.tone === "active" ? (
-    <Loader2 className="animate-spin" size={11} />
-  ) : saveState.tone === "warning" || saveState.tone === "danger" ? (
-    <AlertTriangle size={11} />
-  ) : (
-    <Clock size={11} />
-  );
+  const saveStateIcon =
+    saveState.tone === "active" ? (
+      <Loader2 className="animate-spin" size={11} />
+    ) : saveState.tone === "warning" || saveState.tone === "danger" ? (
+      <AlertTriangle size={11} />
+    ) : (
+      <Clock size={11} />
+    );
 
   const secondaryBtn =
     "flex flex-wrap items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 border border-primary/20 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest hover:border-accent/40 hover:text-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
 
   return (
-    <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-primary/15 -mx-6 px-6 -mt-6 mb-4 py-3">
+    <div className="admin-project-actions sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-primary/15 -mx-6 px-6 -mt-6 mb-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <span
             className={`font-pixel text-[9px] sm:text-[10px] uppercase tracking-widest px-2 py-1 ${
-              isPublished ? "text-emerald-300 bg-emerald-400/10 border border-emerald-400/30" : "text-foreground/70 bg-primary/15 border border-primary/25"
+              isPublished
+                ? "text-emerald-300 bg-emerald-400/10 border border-emerald-400/30"
+                : "text-foreground/70 bg-primary/15 border border-primary/25"
             }`}
           >
             {isPublished ? "Published" : "Draft"}
           </span>
-          <span className={`text-[11px] flex items-center gap-1.5 ${saveStateTextColor[saveState.tone]}`}>
+          <span
+            className={`text-[11px] flex items-center gap-1.5 ${saveStateTextColor[saveState.tone]}`}
+          >
             {saveStateIcon}
             {saveState.label}
           </span>
@@ -97,7 +102,11 @@ export default function ProjectFormActions({
             type="button"
             onClick={onPreview}
             disabled={pending || !isEditMode}
-            title={isEditMode ? "Open the current saved project in a new tab" : "Save the project before previewing"}
+            title={
+              isEditMode
+                ? "Open the current saved project in a new tab"
+                : "Save the project before previewing"
+            }
             aria-label="Preview project"
             className={secondaryBtn}
           >
@@ -111,7 +120,11 @@ export default function ProjectFormActions({
                 type="button"
                 onClick={onViewLive}
                 disabled={pending || !canViewLive}
-                title={canViewLive ? "Open the live published page in a new tab" : "Deployment is still in progress. The live link becomes available once the build completes."}
+                title={
+                  canViewLive
+                    ? "Open the live published page in a new tab"
+                    : "Deployment is still in progress. The live link becomes available once the build completes."
+                }
                 aria-label="View live project"
                 className={secondaryBtn}
               >

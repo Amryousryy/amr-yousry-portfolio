@@ -6,16 +6,19 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import type { Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { Project } from "@/types";
-import { 
-  projectCreateSchema, 
-  projectUpdateSchema, 
+import {
+  projectCreateSchema,
+  projectUpdateSchema,
   ProjectCreateInput,
   projectDefaultValues,
   generateSlugFromTitle,
 } from "@/lib/validation";
 import { useUnsavedChanges } from "@/lib/hooks";
 import { getString } from "@/lib/text";
-import { ErrorSummary, scrollToFirstError } from "@/components/admin/ErrorSummary";
+import {
+  ErrorSummary,
+  scrollToFirstError,
+} from "@/components/admin/ErrorSummary";
 import ProjectFormActions from "@/components/admin/ProjectFormActions";
 import BasicInfoFields from "@/components/admin/BasicInfoFields";
 import ProjectStatusFields from "@/components/admin/ProjectStatusFields";
@@ -24,7 +27,10 @@ import SummaryFields from "@/components/admin/SummaryFields";
 import CaseStudyFields from "@/components/admin/CaseStudyFields";
 import MediaFields from "@/components/admin/MediaFields";
 import ProjectReadinessPanel from "@/components/admin/ProjectReadinessPanel";
-import { checkReadiness, type ReadinessResult } from "@/lib/validation/project-readiness";
+import {
+  checkReadiness,
+  type ReadinessResult,
+} from "@/lib/validation/project-readiness";
 import {
   resolveSaveStatus,
   shouldRunReadinessCheck,
@@ -43,7 +49,10 @@ interface SaveEventHandlers {
 
 interface ProjectEditorProps {
   initialData?: Project;
-  onSave: (data: Partial<ProjectCreateInput>, options?: { isAutoSave?: boolean }) => void;
+  onSave: (
+    data: Partial<ProjectCreateInput>,
+    options?: { isAutoSave?: boolean },
+  ) => void;
   isSaving: boolean;
   lastSaved?: string | null;
   /**
@@ -69,14 +78,19 @@ export default function ProjectEditor({
     isEditMode && initialData?.status === "published" ? "published" : "draft";
   const isPublished = persistedStatus === "published";
 
-  const deploymentStatus = useDeploymentStatus(isEditMode ? initialData?._id : undefined, {
-    enabled: isEditMode && isPublished,
-    initialDeployment: initialData?.deployment ?? null,
-  });
+  const deploymentStatus = useDeploymentStatus(
+    isEditMode ? initialData?._id : undefined,
+    {
+      enabled: isEditMode && isPublished,
+      initialDeployment: initialData?.deployment ?? null,
+    },
+  );
   const canViewLive = !isDeploymentBlockingLive(deploymentStatus.state);
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [activePanel, setActivePanel] = useState("overview");
   const [enableVideo, setEnableVideo] = useState(false);
-  const [readinessResult, setReadinessResult] = useState<ReadinessResult | null>(null);
+  const [readinessResult, setReadinessResult] =
+    useState<ReadinessResult | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const slugTouchedRef = useRef(false);
 
@@ -105,7 +119,7 @@ export default function ProjectEditor({
       featuredOrder: initialData.featuredOrder ?? 0,
       status: initialData.status || "draft",
       displayOrder: initialData.displayOrder || 0,
-      year: initialData.year || new Date().getFullYear().toString(),
+      year: initialData.year ?? "",
       clientName: initialData.clientName || "",
       seo: {
         title: initialData.seo?.title || "",
@@ -120,11 +134,18 @@ export default function ProjectEditor({
       idea: getString(initialData.idea),
       mainResult: getString(initialData.mainResult),
       client: initialData.client || "",
-      sections: initialData.sections?.map(s => ({
-        ...s,
-        title: typeof s.title === "string" ? s.title : (s.title as { en?: string })?.en || "",
-        content: typeof s.content === "string" ? s.content : (s.content as { en?: string })?.en || ""
-      })) || [],
+      sections:
+        initialData.sections?.map((s) => ({
+          ...s,
+          title:
+            typeof s.title === "string"
+              ? s.title
+              : (s.title as { en?: string })?.en || "",
+          content:
+            typeof s.content === "string"
+              ? s.content
+              : (s.content as { en?: string })?.en || "",
+        })) || [],
     };
   }, [initialData]);
 
@@ -138,15 +159,18 @@ export default function ProjectEditor({
     setValue,
     reset,
   } = useForm<FormData>({
-    resolver: standardSchemaResolver(isEditMode ? projectUpdateSchema : projectCreateSchema) as unknown as Resolver<FormData>,
+    resolver: standardSchemaResolver(
+      isEditMode ? projectUpdateSchema : projectCreateSchema,
+    ) as unknown as Resolver<FormData>,
     defaultValues: formDefaultValues,
   });
 
-  const { setSubmitting: setUnsavedSubmitting, markAsSaved } = useUnsavedChanges<FormData>({
-    watch,
-    defaultValues: formDefaultValues,
-    enabled: true,
-  });
+  const { setSubmitting: setUnsavedSubmitting, markAsSaved } =
+    useUnsavedChanges<FormData>({
+      watch,
+      defaultValues: formDefaultValues,
+      enabled: true,
+    });
 
   // When a save attempt concludes (mutation resolves to success, error, or
   // timeout) the submission flag must be released, otherwise the
@@ -161,17 +185,30 @@ export default function ProjectEditor({
     prevIsSavingRef.current = isSaving;
   }, [isSaving, setUnsavedSubmitting]);
 
-  const { fields: sectionFields, append: appendSection, remove: removeSection } = useFieldArray({
+  const {
+    fields: sectionFields,
+    append: appendSection,
+    remove: removeSection,
+    move: moveSection,
+  } = useFieldArray({
     control,
     name: "sections",
   });
 
-  const { fields: detailFields, append: appendDetail, remove: removeDetail } = useFieldArray({
+  const {
+    fields: detailFields,
+    append: appendDetail,
+    remove: removeDetail,
+  } = useFieldArray({
     control,
     name: "detailedResults",
   });
 
-  const { fields: mediaFields, append: appendMedia, remove: removeMedia } = useFieldArray({
+  const {
+    fields: mediaFields,
+    append: appendMedia,
+    remove: removeMedia,
+  } = useFieldArray({
     control,
     name: "caseStudyMedia",
   });
@@ -256,9 +293,20 @@ export default function ProjectEditor({
         // Ordering is owned by the Homepage screen (drag-and-drop), never by a
         // number the editor might carry around. Stripped so a stale value can
         // never fight the curated homepage order on the server.
-        (data as Partial<ProjectCreateInput> & Record<string, unknown>).featuredOrder = undefined;
+        (
+          data as Partial<ProjectCreateInput> & Record<string, unknown>
+        ).featuredOrder = undefined;
         (data as Record<string, unknown>).displayOrder = undefined;
-        const optionalStringFields = ["problem", "strategy", "solution", "execution", "results", "idea", "mainResult", "client"] as const;
+        const optionalStringFields = [
+          "problem",
+          "strategy",
+          "solution",
+          "execution",
+          "results",
+          "idea",
+          "mainResult",
+          "client",
+        ] as const;
         for (const field of optionalStringFields) {
           if (data[field] === "") {
             (data as Record<string, unknown>)[field] = undefined;
@@ -266,13 +314,17 @@ export default function ProjectEditor({
         }
         if (data.caseStudyMedia) {
           data.caseStudyMedia = data.caseStudyMedia.filter(
-            item => item.src && item.src.trim().length > 0
+            (item) => item.src && item.src.trim().length > 0,
           );
         }
         if (data.gallery) {
-          data.gallery = data.gallery.filter(url => url && url.trim().length > 0);
+          data.gallery = data.gallery.filter(
+            (url) => url && url.trim().length > 0,
+          );
         }
-        const result = checkReadiness(data as unknown as Record<string, unknown>);
+        const result = checkReadiness(
+          data as unknown as Record<string, unknown>,
+        );
         // The readiness gate only applies to the explicit PUBLISH action (the
         // transition that makes content public). Save Draft and Save Changes
         // persist regardless of missing content and never flash a "not ready"
@@ -288,7 +340,12 @@ export default function ProjectEditor({
         onSave(data);
       },
       (validationErrors) => {
-        scrollToFirstError(validationErrors as unknown as Record<string, unknown>);
+        setActivePanel("all");
+        requestAnimationFrame(() =>
+          scrollToFirstError(
+            validationErrors as unknown as Record<string, unknown>,
+          ),
+        );
       },
     )();
   };
@@ -298,12 +355,22 @@ export default function ProjectEditor({
   };
 
   const handlePublish = () => {
-    if (!window.confirm("Publish this project? It will become publicly visible on the live site.")) return;
+    if (
+      !window.confirm(
+        "Publish this project? It will become publicly visible on the live site.",
+      )
+    )
+      return;
     runAction("publish");
   };
 
   const handleUnpublish = () => {
-    if (!window.confirm("Unpublish this project? It will be removed from the live site and saved as a draft.")) return;
+    if (
+      !window.confirm(
+        "Unpublish this project? It will be removed from the live site and saved as a draft.",
+      )
+    )
+      return;
     runAction("save-draft");
   };
 
@@ -313,14 +380,24 @@ export default function ProjectEditor({
       return;
     }
     if (isDirty) {
-      toast.info("Previewing your last saved draft. Unsaved changes are not included.");
+      toast.info(
+        "Previewing your last saved draft. Unsaved changes are not included.",
+      );
     }
-    window.open(`/preview/project/${initialData._id}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `/preview/project/${initialData._id}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const handleViewLive = () => {
     if (!initialData?.slug) return;
-    window.open(getCanonicalProjectPath(initialData.slug), "_blank", "noopener,noreferrer");
+    window.open(
+      getCanonicalProjectPath(initialData.slug),
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const saveState = resolveSaveState({
@@ -353,50 +430,107 @@ export default function ProjectEditor({
       )}
 
       {readinessResult && readinessResult.issues.length > 0 && (
-        <ProjectReadinessPanel result={readinessResult} onClose={() => setReadinessResult(null)} />
+        <ProjectReadinessPanel
+          result={readinessResult}
+          onClose={() => setReadinessResult(null)}
+        />
       )}
 
-      <div className="space-y-8">
-        <BasicInfoFields
-          register={register}
-          errors={errors}
-          onSlugTouched={() => {
-            slugTouchedRef.current = true;
-          }}
-        />
+      <nav
+        className="admin-editor-navigation"
+        aria-label="Project editor sections"
+      >
+        {[
+          ["overview", "Overview"],
+          ["story", "Project content"],
+          ["media", "Cover & gallery"],
+          ["publishing", "Publishing"],
+          ["all", "All fields"],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={activePanel === key}
+            aria-controls={`editor-${key}`}
+            onClick={() => setActivePanel(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div id="editor-all" className="space-y-8">
+        <div
+          id="editor-overview"
+          hidden={activePanel !== "overview" && activePanel !== "all"}
+          className="space-y-6"
+        >
+          <BasicInfoFields
+            register={register}
+            errors={errors}
+            onSlugTouched={() => {
+              slugTouchedRef.current = true;
+            }}
+          />
 
-        <SummaryFields register={register} control={control} errors={errors} />
+          <SummaryFields
+            register={register}
+            control={control}
+            errors={errors}
+          />
+        </div>
 
-        <CaseStudyFields
-          register={register}
-          detailFields={detailFields}
-          appendDetail={appendDetail}
-          removeDetail={removeDetail}
-          sectionFields={sectionFields}
-          appendSection={appendSection}
-          removeSection={removeSection}
-        />
+        <div
+          id="editor-story"
+          hidden={activePanel !== "story" && activePanel !== "all"}
+        >
+          <CaseStudyFields
+            control={control}
+            moveSection={moveSection}
+            register={register}
+            detailFields={detailFields}
+            appendDetail={appendDetail}
+            removeDetail={removeDetail}
+            sectionFields={sectionFields}
+            appendSection={appendSection}
+            removeSection={removeSection}
+          />
+        </div>
 
-        <MediaFields
-          register={register}
-          control={control}
-          errors={errors}
-          setValue={setValue}
-          getValues={getValues}
-          watchedImage={watchedImage}
-          watchedVideo={watchedVideo}
-          watchedGallery={watchedGallery}
-          watchedCaseStudyMedia={watchedCaseStudyMedia}
-          mediaFields={mediaFields}
-          appendMedia={appendMedia}
-          removeMedia={removeMedia}
-          enableVideo={enableVideo}
-          setEnableVideo={setEnableVideo}
-        />
+        <div
+          id="editor-media"
+          hidden={activePanel !== "media" && activePanel !== "all"}
+        >
+          <MediaFields
+            register={register}
+            control={control}
+            errors={errors}
+            setValue={setValue}
+            getValues={getValues}
+            watchedImage={watchedImage}
+            watchedVideo={watchedVideo}
+            watchedGallery={watchedGallery}
+            watchedCaseStudyMedia={watchedCaseStudyMedia}
+            mediaFields={mediaFields}
+            appendMedia={appendMedia}
+            removeMedia={removeMedia}
+            enableVideo={enableVideo}
+            setEnableVideo={setEnableVideo}
+          />
+        </div>
 
-        <CategoriesFields control={control} />
+        <div
+          id="editor-publishing"
+          hidden={activePanel !== "publishing" && activePanel !== "all"}
+          className="space-y-6"
+        >
+          <CategoriesFields control={control} />
 
-        <ProjectStatusFields register={register} featured={watchedFeatured} status={watchedStatus} />
+          <ProjectStatusFields
+            register={register}
+            featured={watchedFeatured}
+            status={watchedStatus}
+          />
+        </div>
       </div>
     </div>
   );

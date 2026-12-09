@@ -58,6 +58,12 @@ export interface ProjectSeo {
 }
 
 export interface Project {
+  sections?: {
+    id: string;
+    title: string;
+    content: string;
+    media: { type: "image" | "video"; url: string }[];
+  }[];
   id: string;
   slug: string;
   title: string;

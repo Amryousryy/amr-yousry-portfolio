@@ -8,9 +8,17 @@ import Image from "next/image";
 import { trackEvent } from "@/lib/tracker";
 import { event } from "@/lib/analytics";
 import { ArrowRight, Quote } from "lucide-react";
-import type { ProjectMediaItem, KeyDecision, SocialProofItem, BeforeAfter, QuickFacts } from "@/types/project-static";
+import type {
+  ProjectMediaItem,
+  KeyDecision,
+  SocialProofItem,
+  BeforeAfter,
+  QuickFacts,
+} from "@/types/project-static";
 import ProjectMediaGallery from "@/components/projects/ProjectMediaGallery";
 import { PixelButton } from "@/components/ui/pixel-button";
+import ProjectStorySections from "@/components/projects/ProjectStorySections";
+import type { Project } from "@/types/project-static";
 
 interface RelatedProjectItem {
   slug: string;
@@ -22,6 +30,7 @@ interface RelatedProjectItem {
 
 interface CaseStudyClientProps {
   project: {
+    sections?: Project["sections"];
     problem?: string;
     solution?: string;
     execution?: string;
@@ -87,7 +96,13 @@ function SpacerSm() {
   return <div className="h-[60px] sm:h-[80px] md:h-[120px]" />;
 }
 
-function ChapterLabel({ number, question }: { number: string; question: string }) {
+function ChapterLabel({
+  number,
+  question,
+}: {
+  number: string;
+  question: string;
+}) {
   return (
     <span className="font-pixel text-[10px] text-foreground/30 tracking-widest uppercase block mb-1">
       <span className="text-foreground/50">{number}</span> / {question}
@@ -112,7 +127,8 @@ function RelatedProjectLink({ project }: { project: RelatedProjectItem }) {
       prefetch={intent ? null : false}
       onClick={(e) => {
         if (e.defaultPrevented) return;
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+          return;
         pendingRelatedScrollReset = true;
       }}
       onPointerEnter={() => setIntent(true)}
@@ -161,15 +177,33 @@ function restAfterFirstSentence(text: string): string {
   return rest.startsWith(".") ? rest.slice(1).trim() : rest;
 }
 
-export function CaseStudyClient({ project, relatedProjects, trackView = true }: CaseStudyClientProps) {
+export function CaseStudyClient({
+  project,
+  relatedProjects,
+  trackView = true,
+}: CaseStudyClientProps) {
   const {
-    problem, solution, execution, mainResult, outcomeNarrative,
-    detailedResults, keyDecisions, quickFacts, beforeAfter, socialProof,
-    services, media, title,
+    problem,
+    solution,
+    execution,
+    mainResult,
+    outcomeNarrative,
+    detailedResults,
+    keyDecisions,
+    quickFacts,
+    beforeAfter,
+    socialProof,
+    services,
+    media,
+    title,
   } = project;
 
   const galleryItems = media ?? [];
-  const hasOutcome = !!(outcomeNarrative || mainResult || (detailedResults && detailedResults.length > 0));
+  const hasOutcome = !!(
+    outcomeNarrative ||
+    mainResult ||
+    (detailedResults && detailedResults.length > 0)
+  );
   const hasProblem = !!problem;
   const hasSolution = !!solution;
   const hasDecisions = !!(keyDecisions && keyDecisions.length > 0);
@@ -228,10 +262,22 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
               transition={{ duration: 0.4 }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-line-faint mb-16 md:mb-24"
             >
-              <FactCard question="Who was this created for?" answer={project.title} />
-              <FactCard question="What problem needed solving?" answer={quickFacts!.challenge} />
-              <FactCard question="What strategic direction was taken?" answer={quickFacts!.solution} />
-              <FactCard question="What value was created?" answer={quickFacts!.outcome} />
+              <FactCard
+                question="Who was this created for?"
+                answer={project.title}
+              />
+              <FactCard
+                question="What problem needed solving?"
+                answer={quickFacts!.challenge}
+              />
+              <FactCard
+                question="What strategic direction was taken?"
+                answer={quickFacts!.solution}
+              />
+              <FactCard
+                question="What value was created?"
+                answer={quickFacts!.outcome}
+              />
             </motion.div>
           </>
         )}
@@ -279,7 +325,10 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
           <>
             {hasOutcome && <SpacerXl />}
             <ReadingCard>
-              <ChapterLabel number="02" question="What business challenge existed?" />
+              <ChapterLabel
+                number="02"
+                question="What business challenge existed?"
+              />
               <SectionLabel>Problem</SectionLabel>
               <NarrativeText>{problem}</NarrativeText>
             </ReadingCard>
@@ -291,7 +340,10 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
           <>
             {(hasOutcome || hasProblem) && <SectionSpacer />}
             <ReadingCard>
-              <ChapterLabel number="03" question="How did we decide to solve it?" />
+              <ChapterLabel
+                number="03"
+                question="How did we decide to solve it?"
+              />
               <SectionLabel>Solution</SectionLabel>
               {(() => {
                 const fs = firstSentence(solution!);
@@ -319,12 +371,17 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
           <>
             {(hasOutcome || hasProblem || hasSolution) && <SpacerXl />}
             <ReadingCard>
-              <ChapterLabel number="04" question="Why were these decisions made?" />
+              <ChapterLabel
+                number="04"
+                question="Why were these decisions made?"
+              />
               <SectionLabel>Key Decisions</SectionLabel>
               <div className="space-y-12">
                 {keyDecisions!.map((kd, i) => (
                   <div key={i}>
-                    {i > 0 && <div className="border-t border-line-faint mb-10" />}
+                    {i > 0 && (
+                      <div className="border-t border-line-faint mb-10" />
+                    )}
                     <div className="border-l-2 border-accent/30 pl-6 md:pl-8">
                       <h3 className="font-display text-base sm:text-lg text-strong uppercase tracking-tight leading-tight mb-5">
                         {kd.decision}
@@ -382,9 +439,14 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
         {/* CREATIVE PROCESS — Chapter 5 */}
         {hasExecution && (
           <>
-            {(hasOutcome || hasProblem || hasSolution || hasDecisions) && <SpacerSm />}
+            {(hasOutcome || hasProblem || hasSolution || hasDecisions) && (
+              <SpacerSm />
+            )}
             <ReadingCard>
-              <ChapterLabel number="05" question="How was the idea brought to life?" />
+              <ChapterLabel
+                number="05"
+                question="How was the idea brought to life?"
+              />
               <SectionLabel>Creative Process</SectionLabel>
               {services && services.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-8">
@@ -399,7 +461,9 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
                 </div>
               )}
               {(() => {
-                const steps = execution!.split(/\.\s+/).filter((s) => s.trim().length > 0);
+                const steps = execution!
+                  .split(/\.\s+/)
+                  .filter((s) => s.trim().length > 0);
                 if (steps.length < 2) {
                   return <NarrativeText>{execution}</NarrativeText>;
                 }
@@ -410,7 +474,9 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
                       {steps.map((step, idx) => (
                         <div key={idx} className="relative pl-8">
                           <span className="absolute left-0 top-1 w-[15px] h-[15px] rounded-full border border-accent/30 bg-background flex items-center justify-center">
-                            <span className="text-[8px] font-pixel text-accent/60">{idx + 1}</span>
+                            <span className="text-[8px] font-pixel text-accent/60">
+                              {idx + 1}
+                            </span>
                           </span>
                           <p className="font-modern text-sm md:text-base text-foreground/70 leading-relaxed">
                             {step.trim()}
@@ -440,19 +506,35 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mt-8">
             <div className="bg-[rgba(8,10,20,0.45)] border border-[rgba(255,255,255,0.05)] backdrop-blur-[12px] p-8 sm:p-10 md:p-14">
-              <span className="font-pixel text-[10px] text-red-400/60 tracking-widest uppercase block mb-4">Before</span>
+              <span className="font-pixel text-[10px] text-red-400/60 tracking-widest uppercase block mb-4">
+                Before
+              </span>
               {beforeAfter!.mediaBefore && (
                 <div className="relative h-44 sm:h-52 mb-5 overflow-hidden">
-                  <Image src={beforeAfter!.mediaBefore} alt="Before" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                  <Image
+                    src={beforeAfter!.mediaBefore}
+                    alt="Before"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
                 </div>
               )}
               <NarrativeText>{beforeAfter!.before}</NarrativeText>
             </div>
             <div className="bg-[rgba(8,10,20,0.45)] border border-[rgba(255,255,255,0.05)] backdrop-blur-[12px] p-8 sm:p-10 md:p-14">
-              <span className="font-pixel text-[10px] text-accent tracking-widest uppercase block mb-4">After</span>
+              <span className="font-pixel text-[10px] text-accent tracking-widest uppercase block mb-4">
+                After
+              </span>
               {beforeAfter!.mediaAfter && (
                 <div className="relative h-44 sm:h-52 mb-5 overflow-hidden">
-                  <Image src={beforeAfter!.mediaAfter} alt="After" fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                  <Image
+                    src={beforeAfter!.mediaAfter}
+                    alt="After"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
                 </div>
               )}
               <NarrativeText>{beforeAfter!.after}</NarrativeText>
@@ -462,6 +544,9 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
       )}
 
       {/* PROJECT MEDIA */}
+      {!!project.sections?.length && (
+        <ProjectStorySections sections={project.sections} title={title} />
+      )}
       {galleryItems.length > 0 && (
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -513,15 +598,22 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
               {socialProof!.map((item, i) => (
                 <div key={i} className="flex items-start gap-3">
                   {item.type === "testimonial" ? (
-                    <Quote size={16} className="text-accent/40 shrink-0 mt-0.5" />
+                    <Quote
+                      size={16}
+                      className="text-accent/40 shrink-0 mt-0.5"
+                    />
                   ) : (
                     <span className="w-1.5 h-1.5 rounded-full bg-accent/40 shrink-0 mt-2" />
                   )}
                   <div>
                     <p className="font-modern text-sm md:text-base text-foreground/80 leading-relaxed">
-                      {item.type === "testimonial" && <span className="text-strong">&ldquo;</span>}
+                      {item.type === "testimonial" && (
+                        <span className="text-strong">&ldquo;</span>
+                      )}
                       {item.content}
-                      {item.type === "testimonial" && <span className="text-strong">&rdquo;</span>}
+                      {item.type === "testimonial" && (
+                        <span className="text-strong">&rdquo;</span>
+                      )}
                     </p>
                     {item.source && (
                       <p className="font-pixel text-[10px] text-text-dim tracking-wider uppercase mt-1">
@@ -554,16 +646,21 @@ export function CaseStudyClient({ project, relatedProjects, trackView = true }: 
           className="font-modern text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 max-w-[560px] mx-auto"
           style={{ textWrap: "balance" }}
         >
-          Inspired by this project? Let&apos;s create something exceptional together.
+          Inspired by this project? Let&apos;s create something exceptional
+          together.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link href="/contact#project-inquiry">
             <PixelButton className="px-8 py-3 text-sm active:scale-[0.97] transition-transform">
-              Start Your Project <ArrowRight size={14} className="ml-1.5 inline-block" />
+              Start Your Project{" "}
+              <ArrowRight size={14} className="ml-1.5 inline-block" />
             </PixelButton>
           </Link>
           <Link href="/projects">
-            <PixelButton variant="outline" className="px-8 py-3 text-sm active:scale-[0.97] transition-transform">
+            <PixelButton
+              variant="outline"
+              className="px-8 py-3 text-sm active:scale-[0.97] transition-transform"
+            >
               View More Projects
             </PixelButton>
           </Link>
@@ -579,7 +676,10 @@ function FactCard({ question, answer }: { question: string; answer: string }) {
       <span className="font-pixel text-[10px] sm:text-[11px] text-accent tracking-widest uppercase block mb-2">
         {question}
       </span>
-      <span className="font-modern text-sm sm:text-base text-foreground/80 leading-relaxed block" style={{ textWrap: "balance" }}>
+      <span
+        className="font-modern text-sm sm:text-base text-foreground/80 leading-relaxed block"
+        style={{ textWrap: "balance" }}
+      >
         {answer}
       </span>
     </div>
