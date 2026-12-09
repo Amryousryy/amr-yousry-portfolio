@@ -578,10 +578,10 @@ header nav[aria-label="Main navigation"] > div > a { display: inline-flex; align
 .mission-channel-copy { gap: 9px; }
 .mission-channel-copy > span { font-family: var(--font-modern), sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
 .mission-channel-copy small { color: #aaa0bd; font-size: 13px; }
-.mission-social-channels { gap: 12px; margin-top: 24px; }
-.mission-social-link { min-height: 108px; padding: 18px 8px 16px; gap: 14px; background: transparent; border: 0; }
-.mission-social-link > .mission-social-icon { display: grid; place-items: center; width: 48px; height: 48px; color: var(--color-accent); }
-.mission-social-icon svg { width: 48px; height: 48px; }
+.mission-social-channels { gap: 16px; margin-top: 28px; }
+.mission-social-link { min-height: 116px; padding: 16px 4px; gap: 12px; background: transparent; border: 0; }
+.mission-social-link > .mission-social-icon { display: grid; place-items: center; width: 60px; height: 60px; flex-shrink: 0; color: var(--color-accent); }
+.mission-social-icon svg { width: 60px; height: 60px; }
 .mission-social-link > span:not(.mission-social-icon) { color: #bdb3cf; font-size: 10px; font-weight: 500; letter-spacing: .03em; }
 .mission-social-link:hover { background: transparent; border: 0; }
 .mission-social-link:hover > .mission-social-icon { color: #b6f5ff; }
@@ -589,22 +589,23 @@ header nav[aria-label="Main navigation"] > div > a { display: inline-flex; align
 @media (max-width: 1023px) {
   .mission-channel-card { padding: 20px 4px; gap: 16px; }
   .mission-channel-copy > span { font-size: 17px; }
-  .mission-social-channels { gap: 8px; }
+  .mission-social-channels { gap: 12px; }
 }
 @media (max-width: 767px) {
   .mission-channel-card { min-height: 96px; padding: 18px 2px; gap: 16px; }
   .mission-channel-icon { width: 48px; height: 48px; }
   .mission-channel-copy > span { font-size: 17px; }
   .mission-channel-copy small { font-size: 12px; }
-  .mission-social-channels { gap: 10px; margin-top: 20px; }
-  .mission-social-link { min-height: 76px; flex-direction: row; justify-content: flex-start; padding: 14px; gap: 10px; }
-  .mission-social-link > .mission-social-icon { width: 32px; height: 32px; flex-shrink: 0; }
-  .mission-social-icon svg { width: 24px; height: 24px; }
+  .mission-social-channels { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .mission-social-link { min-height: 100px; flex-direction: column; justify-content: center; padding: 12px 2px; gap: 10px; }
+  .mission-social-link > .mission-social-icon { width: 48px; height: 48px; }
+  .mission-social-icon svg { width: 48px; height: 48px; }
   .mission-social-link > span:not(.mission-social-icon) { font-size: 10px; }
 }
 
 main:has(> #contact.mission-contact) { background: #110e27; }
 @media (max-width: 359px) {
-  .mission-social-link { padding: 12px 8px; gap: 8px; }
+  .mission-social-channels { gap: 8px; }
+  .mission-social-link { min-height: 96px; padding: 12px 2px; gap: 8px; }
   .mission-social-link > span:not(.mission-social-icon) { font-size: 9px; }
 }
