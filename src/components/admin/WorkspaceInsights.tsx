@@ -19,6 +19,7 @@ interface WorkspaceInsightsProps {
   featured: number;
   activeFilter: string;
   onFilterChange: (filter: string) => void;
+  isLoading?: boolean;
 }
 
 export default function WorkspaceInsights({
@@ -28,6 +29,7 @@ export default function WorkspaceInsights({
   featured,
   activeFilter,
   onFilterChange,
+  isLoading = false,
 }: WorkspaceInsightsProps) {
   const insights: InsightCard[] = [
     {
@@ -61,7 +63,7 @@ export default function WorkspaceInsights({
   ];
 
   return (
-    <div className="admin-insights">
+    <div className="admin-insights" aria-busy={isLoading}>
       {insights.map((insight) => {
         const isActive = activeFilter === insight.filterValue;
         return (
@@ -88,7 +90,7 @@ export default function WorkspaceInsights({
                 isActive ? "text-accent" : "text-foreground",
               )}
             >
-              {insight.count}
+              {isLoading ? "—" : insight.count}
             </span>
           </button>
         );

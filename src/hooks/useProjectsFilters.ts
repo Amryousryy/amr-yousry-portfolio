@@ -14,11 +14,27 @@ export interface ProjectsFilters {
   featured: string;
 }
 
-const VALID_PAGE_SIZES = [10, 25, 50, 100];
+const VALID_PAGE_SIZES = [10, 12, 25, 50, 100];
 const DEFAULT_PAGE_SIZE = 12;
-const VALID_SORT_FIELDS = ["createdAt", "updatedAt", "title", "status", "category", "clientName", "year"];
+const VALID_SORT_FIELDS = [
+  "createdAt",
+  "updatedAt",
+  "title",
+  "status",
+  "category",
+  "clientName",
+  "year",
+];
 const VALID_STATUSES = ["", "draft", "published"];
-const VALID_CATEGORIES = ["", "branding", "web", "mobile", "ui-ux", "motion", "other"];
+const VALID_CATEGORIES = [
+  "",
+  "branding",
+  "web",
+  "mobile",
+  "ui-ux",
+  "motion",
+  "other",
+];
 const VALID_ORDERS = ["asc", "desc"];
 const STORAGE_KEY_PAGE_SIZE = "admin-projects-page-size";
 
@@ -39,15 +55,18 @@ function parseSearchParams(searchParams: URLSearchParams): ProjectsFilters {
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
 
   const rawLimit = Number(searchParams.get("limit"));
-  const limit = Number.isFinite(rawLimit) && VALID_PAGE_SIZES.includes(rawLimit)
-    ? rawLimit
-    : getStoredPageSize();
+  const limit =
+    Number.isFinite(rawLimit) && VALID_PAGE_SIZES.includes(rawLimit)
+      ? rawLimit
+      : getStoredPageSize();
 
   const search = searchParams.get("search") ?? "";
 
   const sort = searchParams.get("sort") ?? "createdAt";
   const rawOrder = searchParams.get("order");
-  const order: "asc" | "desc" = VALID_ORDERS.includes(rawOrder ?? "") ? (rawOrder as "asc" | "desc") : "desc";
+  const order: "asc" | "desc" = VALID_ORDERS.includes(rawOrder ?? "")
+    ? (rawOrder as "asc" | "desc")
+    : "desc";
 
   const status = searchParams.get("status") ?? "";
   const category = searchParams.get("category") ?? "";
@@ -60,7 +79,10 @@ export function useProjectsFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const filters = useMemo(() => parseSearchParams(searchParams), [searchParams]);
+  const filters = useMemo(
+    () => parseSearchParams(searchParams),
+    [searchParams],
+  );
 
   const updateFilters = useCallback(
     (updates: Partial<ProjectsFilters>) => {
@@ -87,7 +109,7 @@ export function useProjectsFilters() {
       const url = `?${params.toString()}`;
       router.push(url, { scroll: false });
     },
-    [router, searchParams]
+    [router, searchParams],
   );
 
   const resetFilters = useCallback(() => {
@@ -102,4 +124,12 @@ export function useProjectsFilters() {
   };
 }
 
-export { VALID_PAGE_SIZES, VALID_SORT_FIELDS, VALID_STATUSES, VALID_CATEGORIES, VALID_ORDERS, STORAGE_KEY_PAGE_SIZE, DEFAULT_PAGE_SIZE };
+export {
+  VALID_PAGE_SIZES,
+  VALID_SORT_FIELDS,
+  VALID_STATUSES,
+  VALID_CATEGORIES,
+  VALID_ORDERS,
+  STORAGE_KEY_PAGE_SIZE,
+  DEFAULT_PAGE_SIZE,
+};

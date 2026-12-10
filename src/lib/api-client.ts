@@ -25,6 +25,14 @@ export interface BulkResult {
   deployment?: DeploymentOutcome;
 }
 
+export interface ProjectWorkspaceMetrics {
+  total: number;
+  published: number;
+  drafts: number;
+  featured: number;
+  lastUpdatedAt: string | null;
+}
+
 export async function apiRequest<T>(
   url: string,
   options?: RequestInit,
@@ -47,6 +55,8 @@ export async function apiRequest<T>(
 }
 
 export const ProjectService = {
+  getMetrics: () =>
+    apiRequest<ProjectWorkspaceMetrics>("/api/projects/metrics"),
   getAll: async (
     isAdmin = false,
     params?: {
